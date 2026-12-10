@@ -121,11 +121,12 @@ ul { margin: 0 0 1em; padding-left: 1.2em; }
 }
 .product-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: #cdd9e6; }
 .product-thumb {
-  height: 168px; background: linear-gradient(160deg, #f2f6fa, #e7eef5);
+  height: 240px; background: linear-gradient(160deg, #f2f6fa, #e7eef5);
   border-bottom: 1px solid var(--line); position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  padding: 18px; box-sizing: border-box;
 }
-/* 图片容器用绝对定位撑满灰色区并留内边距，边界确定，图片才能被 contain 住 */
-.product-thumb .art { position: absolute; inset: 14px; width: auto; height: auto; }
+.product-thumb .art { width: 100%; height: 100%; }
 .product-thumb svg { width: 74%; height: 74%; }
 .product-badge {
   position: absolute; top: 12px; left: 12px; background: var(--accent); color: #fff;
