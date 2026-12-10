@@ -69,6 +69,15 @@ src/
 2. 在 Cloudflare Pages 或 Vercel 导入仓库，构建命令填 `npm run build`，输出目录 `dist`。
 3. 绑定你的新域名（DNS 加一条 CNAME），自动获得 HTTPS 和全球 CDN。
 
+## 产品图片
+
+产品图是**从原站真实产品图迁移来的本地文件**，位于 `public/images/products/`（18 张 PNG，共 2.5MB），随构建部署到 Cloudflare CDN。
+
+- 每个产品的 Markdown/Sanity 数据里有 `image` 字段指向图片路径（如 `/images/products/ibox-601-gt-pro.png`）。
+- 组件 `ProductArt.astro`：有 `image` 显示真实照片，没有则回退到按分类画的 SVG 示意图。
+- **重新抓取图片**：`node scripts/download-images.mjs`（按文件名 slug 匹配原站 API 产品，下载 600×600 缩略图并写回 image 字段）；`--dry` 先预览匹配。
+- 想换某张图：直接替换 `public/images/products/` 下对应文件，或改该产品数据里的 `image` 路径；在 Sanity 后台改的话改 image 字段后重新构建。
+
 ## 询盘表单发信
 
 表单在 `src/pages/contact.astro`，用 [FormSubmit](https://formsubmit.co/) 服务转发邮件——**无需注册、无需服务器、无需 API token**，静态站前端直接提交。
