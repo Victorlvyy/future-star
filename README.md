@@ -1,5 +1,9 @@
 # TP-IPC Astro 实验站（第二套模式）
 
+> **已上线**：https://future-star.pages.dev （Cloudflare Pages，连接本仓库 `main` 分支自动部署）
+> 计划绑定域名：`www.brillcamipc.com`（域名在阿里云，需把 NS 迁到 Cloudflare 后在 Pages 里绑定）
+> 线上数据来源：**Sanity CMS**（Project ID `58mat7ul`，18 个产品）。构建环境变量在 Cloudflare Pages 项目设置里配置。
+
 这是一个用 **Astro + Markdown** 重做的工业 PC 目录站示例，作为脱离 WordPress / Elementor 的"第二套模式"学习项目。它复刻了原站的核心功能：产品目录与筛选、产品详情（特性/规格/资料下载）、解决方案、下载中心、FAQ、询盘表单、文章。
 
 **内容双数据源**：默认用 Markdown 文件；配置 Sanity 项目 ID 后自动切换到可视化 CMS 后台，页脚会实时显示当前来源（`Content: Markdown files` / `Content: Sanity CMS`）。详见 `SANITY_SETUP.md`。
