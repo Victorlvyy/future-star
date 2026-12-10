@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProductArt from '../../components/ProductArt.astro';
+import MarkdownBody from '../../components/MarkdownBody.astro';
+import { getProducts, getProduct } from '../../lib/content';
+
+export async function getStaticPaths() {
+  // 静态路径由统一数据层决定：配了 Sanity 就用 Sanity 的 slug，否则用 Markdown 的
+  const products = await getProducts();
+  return products.map(p => ({ params: { slug: p.id }, props: { slug: p.id } }));
+}
+
+const { slug } = Astro.props;
+const product = await getProduct(slug);
+if (!product) throw new Error(`Product not found: ${slug}`);
+
+const labelFor: Record<string, string> = {
+  embedded: 'Embedded PC', 'panel-pc': 'Panel PC', display: 'Industrial Display',
+  rackmount: 'Rackmount IPC', 'edge-ai': 'Edge AI PC',
+};
+---
+
+<BaseLayout title={`${product.data.model} | TP-IPC`} description={product.data.summary}>
+  <section class="section detail" style="padding-bottom:40px">
+    <div class="wrap">
+      <div class="breadcrumb">
+        <a href="/">Home</a> / <a href="/products/">Products</a> / {product.data.series} / <strong>{product.data.model}</strong>
+      </div>
+      <div class="detail-grid">
+        <div class="detail-visual">
+          <ProductArt category={(product.data.category as any) in labelFor ? product.data.category as any : 'embedded'} size="large" />
+        </div>
+        <div>
+          <span class="eyebrow">{labelFor[product.data.category] || product.data.category} · {product.data.series}</span>
+          <h1>{product.data.title}</h1>
+          <p class="lead">{product.data.summary}</p>
+
+          <h3 style="font-size:17px;margin-top:24px">Key features</h3>
+          <ul class="feature-list">
+            {product.data.features.map((f: string) => <li>{f}</li>)}
+          </ul>
+
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:22px">
+            <a href="/contact/" class="btn btn-primary">Request a quote →</a>
+            {product.data.datasheet && (
+              <a href={product.data.datasheet} class="btn btn-outline" download>Download datasheet ↓</a>
+            )}
+          </div>
+
+          <h3 style="font-size:17px;margin-top:34px">Specifications</h3>
+          <table class="spec-table">
+            <tbody>
+              {product.data.specs.map((s: { label: string; value: string }) => (
+                <tr><th>{s.label}</th><td>{s.value}</td></tr>
+              ))}
+            </tbody>
+          </table>
+
+          <div class="tag-row">{product.data.tags.map((t: string) => <span class="tag">{t}</span>)}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft prose">
+    <div class="wrap" style="max-width:820px">
+      {product.source === 'sanity' ? (
+        <div set:html={(product.data.overview || '').replace(/\n\n/g, '</p><p>').replace(/\n/g, '<br/>')} />
+      ) : (
+        <MarkdownBody slug={slug} />
+      )}
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div class="wrap">
+      <div>
+        <h2>Need a different configuration?</h2>
+        <p>We offer OEM/ODM customization on most platforms. Tell us what you need.</p>
+      </div>
+      <a href="/contact/" class="btn btn-primary">Contact our team →</a>
+    </div>
+  </section>
+</BaseLayout>

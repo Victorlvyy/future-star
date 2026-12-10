@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const faqs = [
+  { q: 'What products does TP-IPC offer?', a: 'We offer embedded industrial PCs, fanless box PCs, industrial panel PCs, industrial displays, ARM-based systems, vehicle PCs and rackmount industrial computers. We also support OEM/ODM customization for project-based requirements.' },
+  { q: 'Which industries are your products used in?', a: 'Industrial automation, machine vision, edge computing, AI inference, motion control, smart manufacturing, energy and transportation.' },
+  { q: 'How do I choose the right industrial PC?', a: 'Send us your application scenario, required CPU performance, I/O needs (LAN, COM, USB, GPIO, PoE), expansion card requirements, OS, power input range and mounting method. We will recommend a standard model or propose a custom solution.' },
+  { q: 'What operating systems are supported?', a: 'Most models support Windows 10/11, Windows 10 IoT and Linux distributions such as Ubuntu, Debian and CentOS. Support depends on the specific model.' },
+  { q: 'Do you offer PCI/PCIe expansion and wide voltage input?', a: 'Yes. We offer multiple models with PCI/PCIe slots for GPU, capture, motion control and I/O cards, and many models support wide-range DC input such as 9–36VDC.' },
+  { q: 'Do you support OEM/ODM customization?', a: 'Yes. We provide hardware configuration changes, interface adjustments, enclosure customization, BIOS/OS imaging and branding for project-based orders.' },
+  { q: 'What is the typical response time for enquiries?', a: 'Our engineering and sales team usually responds within 12 hours with technical support and solution recommendations.' },
+];
+---
+
+<BaseLayout title="FAQ | TP-IPC" description="Frequently asked questions about TP-IPC industrial PCs, selection, customization and support.">
+  <section class="section">
+    <div class="wrap" style="max-width:860px">
+      <span class="eyebrow">Help</span>
+      <h1 class="section-title">Frequently asked questions</h1>
+      <p class="section-lead">Can't find what you need? <a href="/contact/" style="color:var(--accent);font-weight:600">Contact our team</a>.</p>
+      <div style="margin-top:36px">
+        {faqs.map(f => (
+          <div class="faq-item">
+            <div class="faq-q" onclick="const a=this.nextElementSibling;a.style.display=a.style.display==='none'?'block':'none'">
+              <span>{f.q}</span><span>+</span>
+            </div>
+            <div class="faq-a" style="display:none">{f.a}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

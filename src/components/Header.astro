@@ -1,0 +1,38 @@
+---
+const path = Astro.url.pathname;
+const links = [
+  { href: '/', label: 'Home' },
+  { href: '/products/', label: 'Products' },
+  { href: '/solutions/', label: 'Solutions' },
+  { href: '/downloads/', label: 'Downloads' },
+  { href: '/insights/', label: 'Insights' },
+  { href: '/faq/', label: 'FAQ' },
+  { href: '/contact/', label: 'Contact' },
+];
+const isActive = (href: string) => href === '/' ? path === '/' : path.startsWith(href);
+---
+
+<div class="topbar">
+  <div class="wrap">
+    <span>Reliable Industrial Computing · Fanless · Edge AI · OEM/ODM</span>
+    <span><a href="mailto:info@tpipc.com">info@tpipc.com</a> &nbsp;·&nbsp; +86 137 9044 5523</span>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="wrap">
+    <nav class="nav">
+      <a href="/" class="brand">
+        <span class="brand-mark">T</span>
+        <span>TP<b>-IPC</b></span>
+      </a>
+      <button class="nav-toggle" aria-label="Toggle menu" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
+      <div class="nav-links">
+        {links.map(l => (
+          <a href={l.href} class={isActive(l.href) ? 'active' : ''}>{l.label}</a>
+        ))}
+        <a href="/contact/" class="nav-cta">Get a quote</a>
+      </div>
+    </nav>
+  </div>
+</header>

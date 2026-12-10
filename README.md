@@ -1,0 +1,71 @@
+# TP-IPC Astro 实验站（第二套模式）
+
+这是一个用 **Astro + Markdown** 重做的工业 PC 目录站示例，作为脱离 WordPress / Elementor 的"第二套模式"学习项目。它复刻了原站的核心功能：产品目录与筛选、产品详情（特性/规格/资料下载）、解决方案、下载中心、FAQ、询盘表单、文章。
+
+**内容双数据源**：默认用 Markdown 文件；配置 Sanity 项目 ID 后自动切换到可视化 CMS 后台，页脚会实时显示当前来源（`Content: Markdown files` / `Content: Sanity CMS`）。详见 `SANITY_SETUP.md`。
+
+**批量迁移脚本**：`scripts/migrate.mjs` 从原站公开的 WooCommerce API 拉取全部 125 个产品，按系列分组每个挑 2 个导出成 Markdown（当前 18 个产品文件即由此生成）。运行 `node scripts/migrate.mjs --dry` 可预览，`--per=3` 可改每组数量。
+
+## 快速开始
+
+```bash
+npm install      # 安装依赖（首次）
+npm run dev      # 本地开发，访问 http://localhost:4321
+npm run build    # 构建静态站点，输出到 dist/
+npm run preview  # 本地预览构建产物
+```
+
+## 这套"新方式"和 WordPress 的本质区别
+
+| 概念 | WordPress 方式 | 这里的方式（Astro） |
+|------|---------------|-------------------|
+| 内容存在哪 | MySQL 数据库 | `src/content/` 下的 Markdown 文件 |
+| 页面怎么来 | PHP 运行时拼装 | 构建时预先生成纯 HTML |
+| 后台 | wp-admin + Elementor 拖拽 | 直接编辑 Markdown / 接 Headless CMS |
+| 安全面 | PHP + 插件漏洞 + 登录爆破 | 没有运行时、没有数据库、没有后台 → 攻击面极小 |
+| 部署 | 需要 PHP 服务器 | 任意静态托管（Vercel / Cloudflare Pages），免费 |
+| 速度 | 每次请求动态生成 | CDN 直接分发静态文件 |
+
+## 目录结构
+
+```
+src/
+├── content.config.ts      # 内容集合的字段定义（带类型校验）
+├── content/
+│   ├── products/          # 每个 .md = 一个产品
+│   ├── solutions/         # 每个 .md = 一个解决方案
+│   └── posts/             # 每个 .md = 一篇文章
+├── layouts/BaseLayout.astro   # 全站统一外壳
+├── components/            # Header / Footer / 产品示意图
+├── pages/                 # 路由 = 文件结构
+│   ├── index.astro
+│   ├── products/index.astro        # 列表 + 前端筛选
+│   ├── products/[slug].astro       # 动态详情（由 Markdown 生成）
+│   ├── solutions/ / downloads.astro / faq.astro / contact.astro
+│   └── insights/
+└── styles/global.css
+```
+
+## 怎么改内容（这就是新增产品的流程）
+
+1. 在 `src/content/products/` 新建一个 `.md` 文件，文件名即 URL slug。
+2. 按 `content.config.ts` 里的 schema 填 frontmatter（title / model / category / specs ...）。
+3. 正文用 Markdown 写 Overview、Applications 等。
+4. 保存后刷新页面即可。字段写错会在构建时报错——这就是类型校验的价值。
+
+## 怎么加一种产品分类
+
+在 `src/content.config.ts` 的 `category` 枚举里加值，再到 `src/pages/products/index.astro` 的 `categories` 数组里加对应筛选项。
+
+## 上线到公网（免费）
+
+1. 把代码推到 GitHub。
+2. 在 Cloudflare Pages 或 Vercel 导入仓库，构建命令填 `npm run build`，输出目录 `dist`。
+3. 绑定你的新域名（DNS 加一条 CNAME），自动获得 HTTPS 和全球 CDN。
+
+## 下一步可以探索
+
+- 接 Headless CMS（Sanity / Strapi），让非技术人员可视化编辑内容
+- 用 Astro Actions 或 Serverless Function 处理询盘表单发信
+- 批量把原站 120 个产品通过 WooCommerce REST API 导出成 Markdown
+- 加多语言（Astro i18n）

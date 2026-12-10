@@ -1,0 +1,139 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProductArt from '../components/ProductArt.astro';
+import { getProducts } from '../lib/content';
+
+const products = await getProducts();
+const solutions = await getCollection('solutions');
+const featured = products
+  .filter(p => p.data.featured)
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 3);
+const sortedSolutions = solutions.sort((a, b) => a.data.order - b.data.order);
+
+const categoryLabels: Record<string, string> = {
+  embedded: 'Embedded PC',
+  'panel-pc': 'Panel PC',
+  display: 'Display',
+  rackmount: 'Rackmount',
+  'edge-ai': 'Edge AI',
+};
+---
+
+<BaseLayout title="TP-IPC | Industrial Computing Solutions for AI & Embedded Systems">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow" style="color:#ff9a5c">Industrial computing, engineered to last</span>
+        <h1>Computing that works <span>where it matters.</span></h1>
+        <p>Fanless industrial PCs, panel computers and edge AI platforms built for automation, machine vision and the harshest factory environments.</p>
+        <div class="hero-actions">
+          <a href="/products/" class="btn btn-primary">Explore products →</a>
+          <a href="/contact/" class="btn btn-ghost">Talk to an engineer</a>
+        </div>
+        <div class="hero-stats">
+          <div><strong>120+</strong><span>product models</span></div>
+          <div><strong>2016</strong><span>brand founded</span></div>
+          <div><strong>30+</strong><span>countries served</span></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div style="width:100%;max-width:420px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:28px;backdrop-filter:blur(4px)">
+          <ProductArt category="edge-ai" size="large" />
+          <div style="display:flex;justify-content:space-between;color:#cbdcee;font-size:12px;margin-top:14px">
+            <span>IBOX-601-GT-PRO</span><span style="color:#ff9a5c">Edge AI · GPU</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Solutions -->
+  <section class="section">
+    <div class="wrap">
+      <span class="eyebrow">What we enable</span>
+      <h2 class="section-title">Solutions built around your application</h2>
+      <p class="section-lead">From a single embedded controller to a complete edge AI deployment, we provide the computing foundation and the engineering support to make it work.</p>
+      <div class="grid grid-4" style="margin-top:38px">
+        {sortedSolutions.map(s => (
+          <a href={`/solutions/${s.id}/`} class="sol-card">
+            <div class="icon-badge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/>
+              </svg>
+            </div>
+            <h3 class="card-title">{s.data.title}</h3>
+            <p class="card-text">{s.data.summary}</p>
+            <span class="card-link">Learn more →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured products -->
+  <section class="section section-soft">
+    <div class="wrap">
+      <span class="eyebrow">Featured hardware</span>
+      <h2 class="section-title">Popular industrial platforms</h2>
+      <p class="section-lead">A small selection from our catalogue of 120+ models — every one available with datasheets and OEM/ODM customization.</p>
+      <div class="grid grid-3" style="margin-top:38px">
+        {featured.map(p => (
+          <a href={`/products/${p.id}/`} class="product-card">
+            <div class="product-thumb">
+              <span class="product-badge">{categoryLabels[p.data.category]}</span>
+              <ProductArt category={p.data.category} />
+            </div>
+            <div class="product-body">
+              <span class="product-model">{p.data.model}</span>
+              <h3 class="product-name">{p.data.title}</h3>
+              <p class="product-summary">{p.data.summary}</p>
+              <div class="tag-row">{p.data.tags.slice(0,3).map(t => <span class="tag">{t}</span>)}</div>
+            </div>
+          </a>
+        ))}
+      </div>
+      <div style="text-align:center;margin-top:34px">
+        <a href="/products/" class="btn btn-outline">View all products →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why us -->
+  <section class="section">
+    <div class="wrap">
+      <span class="eyebrow">Why TP-IPC</span>
+      <h2 class="section-title">Engineering you can count on</h2>
+      <div class="grid grid-3" style="margin-top:38px">
+        <div class="feature-card">
+          <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/></svg></div>
+          <h3 class="card-title">Built for harsh environments</h3>
+          <p class="card-text">Fanless, wide-temperature and IP-rated designs that keep running where standard PCs fail.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+          <h3 class="card-title">Long-term availability</h3>
+          <p class="card-text">Stable supply and lifecycle support so your deployment stays consistent for years.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 18V6h8a4 4 0 010 8H4M12 14l6 6"/></svg></div>
+          <h3 class="card-title">OEM/ODM customization</h3>
+          <p class="card-text">From configuration tweaks to fully custom hardware, we build to your project requirements.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-band">
+    <div class="wrap">
+      <div>
+        <h2>Have a project in mind?</h2>
+        <p>Tell us your application, I/O needs and environment — our engineers will recommend a platform.</p>
+      </div>
+      <a href="/contact/" class="btn btn-primary">Send an enquiry →</a>
+    </div>
+  </section>
+</BaseLayout>

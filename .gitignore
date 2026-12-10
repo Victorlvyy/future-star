@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+.env
+*.log
+_probe.json
+_p1.json
+scripts/_handwritten_samples/

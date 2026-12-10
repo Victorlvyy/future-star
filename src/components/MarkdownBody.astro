@@ -1,0 +1,10 @@
+---
+import { getCollection, render } from 'astro:content';
+interface Props { slug: string; }
+const { slug } = Astro.props;
+const entry = (await getCollection('products')).find(e => e.id === slug);
+if (!entry) throw new Error(`Markdown body not found: ${slug}`);
+const { Content } = await render(entry);
+---
+
+<Content />

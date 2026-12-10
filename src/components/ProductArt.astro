@@ -1,0 +1,75 @@
+---
+// 用内联 SVG 绘制产品示意图，避免依赖外部图片资源
+interface Props {
+  category: 'embedded' | 'panel-pc' | 'display' | 'rackmount' | 'edge-ai';
+  size?: 'card' | 'large';
+}
+const { category, size = 'card' } = Astro.props;
+const stroke = '#48627e';
+const accent = '#e8722c';
+const light = '#dbe6f0';
+---
+
+<div class="art art-{category}">
+  {category === 'embedded' && (
+    <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="52" y="58" width="216" height="92" rx="8" fill="#fff" stroke={stroke} stroke-width="2"/>
+      <rect x="66" y="72" width="188" height="64" rx="4" fill={light} opacity=".5" stroke={stroke} stroke-width="1"/>
+      <circle cx="234" cy="132" r="4" fill={accent}/>
+      <circle cx="220" cy="132" r="3" fill={stroke}/>
+      {[0,1,2,3,4,5].map(i => <rect x={78 + i*17} y="138" width="12" height="7" rx="1" fill={stroke} opacity=".7"/>)}
+      <rect x="60" y="46" width="30" height="6" rx="2" fill={stroke} opacity=".4"/>
+      <rect x="230" y="46" width="30" height="6" rx="2" fill={stroke} opacity=".4"/>
+      <text x="160" y="108" font-family="sans-serif" font-size="11" font-weight="700" fill={stroke} text-anchor="middle" opacity=".55">EMBEDDED PC</text>
+    </svg>
+  )}
+  {category === 'edge-ai' && (
+    <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="46" y="52" width="228" height="100" rx="9" fill="#fff" stroke={stroke} stroke-width="2"/>
+      <rect x="60" y="66" width="200" height="72" rx="4" fill={light} opacity=".5" stroke={stroke} stroke-width="1"/>
+      <rect x="74" y="78" width="58" height="46" rx="3" fill={stroke} opacity=".15" stroke={stroke} stroke-width="1"/>
+      <text x="103" y="106" font-family="sans-serif" font-size="12" font-weight="700" fill={accent} text-anchor="middle">AI</text>
+      {[0,1,2].map(i => <rect x={148 + i*34} y="80" width="26" height="40" rx="2" fill={stroke} opacity=".28"/>)}
+      <circle cx="252" cy="132" r="4" fill={accent}/>
+      <text x="160" y="174" font-family="sans-serif" font-size="10" font-weight="600" fill={stroke} text-anchor="middle" opacity=".5">GPU · EDGE INFERENCE</text>
+    </svg>
+  )}
+  {category === 'panel-pc' && (
+    <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="60" y="30" width="200" height="130" rx="8" fill="#fff" stroke={stroke} stroke-width="2"/>
+      <rect x="72" y="42" width="176" height="100" rx="3" fill={light} stroke={stroke} stroke-width="1"/>
+      <path d="M92 112 L124 82 L150 104 L190 66 L226 100" fill="none" stroke={accent} stroke-width="2.5"/>
+      <circle cx="160" cy="158" r="7" fill="#fff" stroke={stroke} stroke-width="2"/>
+      <rect x="120" y="162" width="80" height="8" rx="3" fill={stroke} opacity=".5"/>
+      <text x="160" y="76" font-family="sans-serif" font-size="9" font-weight="600" fill={stroke} text-anchor="middle" opacity=".45">HMI PANEL</text>
+    </svg>
+  )}
+  {category === 'display' && (
+    <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="44" y="30" width="232" height="126" rx="9" fill="#fff" stroke={stroke} stroke-width="2"/>
+      <rect x="56" y="42" width="208" height="102" rx="3" fill={light} stroke={stroke} stroke-width="1"/>
+      <circle cx="160" cy="93" r="26" fill="none" stroke={accent} stroke-width="2.5" opacity=".8"/>
+      <path d="M160 67 A26 26 0 0 1 186 93" fill="none" stroke={accent} stroke-width="4"/>
+      <rect x="140" y="158" width="40" height="8" rx="3" fill={stroke} opacity=".55"/>
+      <rect x="120" y="166" width="80" height="7" rx="3" fill={stroke} opacity=".35"/>
+    </svg>
+  )}
+  {category === 'rackmount' && (
+    <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="40" y="52" width="240" height="100" rx="5" fill="#fff" stroke={stroke} stroke-width="2"/>
+      {[0,1,2,3].map(i => (
+        <g>
+          <rect x="52" y={62 + i*22} width="216" height="16" rx="2" fill={light} stroke={stroke} stroke-width="1"/>
+          <circle cx="66" cy={70 + i*22} r="3" fill={accent}/>
+          <rect x="200" y={67 + i*22} width="58" height="6" rx="2" fill={stroke} opacity=".4"/>
+        </g>
+      ))}
+      <text x="160" y="174" font-family="sans-serif" font-size="10" font-weight="600" fill={stroke} text-anchor="middle" opacity=".5">4U RACKMOUNT</text>
+    </svg>
+  )}
+</div>
+
+<style>
+  .art { width: 100%; height: 100%; display: grid; place-items: center; }
+  .art svg { width: 100%; height: auto; max-height: 100%; }
+</style>

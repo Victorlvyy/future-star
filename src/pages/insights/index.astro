@@ -1,0 +1,30 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const posts = (await getCollection('posts')).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const rendered = await Promise.all(posts.map(async p => ({ meta: p, Content: (await render(p)).Content })));
+const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+---
+
+<BaseLayout title="Insights | TP-IPC" description="Articles and guides on industrial computing, edge AI and fanless PC selection.">
+  <section class="section">
+    <div class="wrap">
+      <span class="eyebrow">Blog</span>
+      <h1 class="section-title">Insights & guides</h1>
+      <p class="section-lead">Practical writing on edge AI, industrial computing and choosing hardware for demanding environments.</p>
+      <div class="grid grid-2" style="margin-top:40px">
+        {rendered.map(({ meta, Content }) => (
+          <article class="post-card">
+            <div class="post-body">
+              <span class="post-date">{meta.data.category} · {fmt(meta.data.pubDate)}</span>
+              <h2 style="font-size:20px;margin-top:8px">{meta.data.title}</h2>
+              <p style="color:var(--ink-soft);font-size:14px">{meta.data.description}</p>
+              <div class="prose" style="font-size:13.5px;color:var(--ink-soft);max-height:120px;overflow:hidden"><Content /></div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

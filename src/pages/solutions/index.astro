@@ -1,0 +1,37 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const solutions = (await getCollection('solutions')).sort((a, b) => a.data.order - b.data.order);
+const rendered = await Promise.all(solutions.map(async s => ({ meta: s, Content: (await render(s)).Content })));
+---
+
+<BaseLayout title="Industrial Computing Solutions | TP-IPC" description="Edge AI, machine vision, industrial automation and intelligent transportation solutions powered by TP-IPC industrial computers.">
+  <section class="section" style="padding-bottom:0">
+    <div class="wrap">
+      <span class="eyebrow">Applications</span>
+      <h1 class="section-title">Solutions powered by our computing platforms</h1>
+      <p class="section-lead">We work with system integrators and machine builders to deliver complete computing solutions — from hardware selection to deployment and lifecycle support.</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:40px">
+    <div class="wrap">
+      {rendered.map(({ meta, Content }, i) => (
+        <article class="sol-card" style="margin-bottom:20px">
+          <div style="display:flex;gap:22px;align-items:flex-start">
+            <div class="icon-badge" style="flex:0 0 auto">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 9h8M8 13h5"/></svg>
+            </div>
+            <div class="prose" style="flex:1">
+              <h2 style="font-size:23px">{meta.data.title}</h2>
+              <p style="color:var(--ink-soft);font-size:15px">{meta.data.summary}</p>
+              <div style="font-size:14px;color:var(--ink-soft)"><Content /></div>
+              <a href="/contact/" class="card-link">Discuss this solution →</a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
