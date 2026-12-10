@@ -49,6 +49,10 @@ function parseFrontmatter(raw) {
         fm[key] = val === 'true'; currentList = null; currentObj = null;
       } else if (/^\d+$/.test(val)) {
         fm[key] = parseInt(val, 10); currentList = null; currentObj = null;
+      } else if (/^\[.*\]$/.test(val) && (key === 'tags' || key === 'features')) {
+        // 手写样例里 tags/features 用 JSON 数组格式，如 ["Fanless", "Multi-COM"]
+        try { fm[key] = JSON.parse(val); } catch { fm[key] = [val]; }
+        currentList = null; currentObj = null;
       } else {
         fm[key] = val.replace(/^"|"$/g, ''); currentList = null; currentObj = null;
       }
@@ -87,8 +91,10 @@ async function main() {
     const raw = await fs.readFile(path.join(dir, file), 'utf-8');
     const { fm, body } = parseFrontmatter(raw);
     if (!fm.title) { console.warn(`  skip ${file}: no title`); continue; }
+    const slug = path.basename(file, '.md');
     const doc = {
       _type: 'product',
+      slug: { _type: 'slug', current: slug },
       name: fm.title,
       model: fm.model || fm.title,
       category: fm.category || 'embedded',
@@ -104,7 +110,7 @@ async function main() {
     };
     try {
       // 用 slug 作为 _id，保证重复导入时更新而非重复创建
-      await client.createOrReplace({ _id: `product-${path.basename(file, '.md')}`, ...doc });
+      await client.createOrReplace({ _id: `product-${slug}`, ...doc });
       ok++;
       console.log(`  ✓ ${fm.title}`);
     } catch (err) {

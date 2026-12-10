@@ -33,7 +33,7 @@ export interface ProductDoc {
 
 // GROQ 查询：把 Sanity 文档映射成页面需要的扁平结构
 const PRODUCTS_QUERY = `*[_type == "product"] | order(order asc) {
-  "id": slug.current,
+  "id": coalesce(slug.current, string::split(_id, "-")[1]),
   name, model, category, series, summary,
   features, specs, tags, featured, order, overview, datasheet
 }`;

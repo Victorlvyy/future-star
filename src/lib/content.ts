@@ -26,6 +26,19 @@ export interface ProductView {
   body?: string; // Markdown 正文，用于详情页渲染
 }
 
+/** 把可能是字符串/JSON 字符串的值归一化为数组，防止 CMS 里手填格式不一致导致渲染崩溃 */
+function asArray<T = any>(v: unknown): T[] {
+  if (Array.isArray(v)) return v as T[];
+  if (typeof v === 'string') {
+    try {
+      const parsed = JSON.parse(v);
+      if (Array.isArray(parsed)) return parsed as T[];
+    } catch { /* 普通字符串，落到下面包成单元素数组 */ }
+    return [v] as T[];
+  }
+  return v ? [v as T] : [];
+}
+
 export async function getProducts(): Promise<ProductView[]> {
   // 优先 Sanity
   if (isSanityEnabled) {
@@ -36,8 +49,13 @@ export async function getProducts(): Promise<ProductView[]> {
         source: 'sanity' as const,
         data: {
           title: d.name, model: d.model, category: d.category, series: d.series,
-          summary: d.summary, features: d.features || [], specs: d.specs || [],
-          tags: d.tags || [], featured: d.featured, order: d.order,
+          summary: d.summary,
+          features: asArray<string>(d.features).map(f => String(f)),
+          specs: asArray<{ label: string; value: string }>(d.specs)
+            .filter(s => s && typeof s === 'object')
+            .map(s => ({ label: String(s.label ?? ''), value: String(s.value ?? '') })),
+          tags: asArray<string>(d.tags).map(t => String(t)),
+          featured: d.featured, order: d.order,
           datasheet: d.datasheet, overview: d.overview,
         },
       }));
