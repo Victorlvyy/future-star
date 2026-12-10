@@ -3,14 +3,20 @@
 interface Props {
   category: 'embedded' | 'panel-pc' | 'display' | 'rackmount' | 'edge-ai';
   size?: 'card' | 'large';
+  image?: string; // 真实产品图路径；有则显示照片，无则回退到 SVG 示意图
+  alt?: string;
 }
-const { category, size = 'card' } = Astro.props;
+const { category, size = 'card', image, alt = 'Product image' } = Astro.props;
 const stroke = '#48627e';
 const accent = '#e8722c';
 const light = '#dbe6f0';
 ---
 
 <div class="art art-{category}">
+  {image ? (
+    <img src={image} alt={alt} loading="lazy" decoding="async" class="product-photo" />
+  ) : (
+    <>
   {category === 'embedded' && (
     <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <rect x="52" y="58" width="216" height="92" rx="8" fill="#fff" stroke={stroke} stroke-width="2"/>
@@ -67,9 +73,12 @@ const light = '#dbe6f0';
       <text x="160" y="174" font-family="sans-serif" font-size="10" font-weight="600" fill={stroke} text-anchor="middle" opacity=".5">4U RACKMOUNT</text>
     </svg>
   )}
+    </>
+  )}
 </div>
 
 <style>
   .art { width: 100%; height: 100%; display: grid; place-items: center; }
   .art svg { width: 100%; height: auto; max-height: 100%; }
+  .art .product-photo { width: 100%; height: 100%; object-fit: contain; max-height: 100%; }
 </style>

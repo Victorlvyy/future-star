@@ -27,6 +27,7 @@ specs:
 tags: ["GPU", "Edge AI", "Machine Vision", "PCIe"]
 featured: true
 order: 1
+image: "/images/products/ibox-601-gt-pro.png"
 datasheet: "/downloads/IBOX-601-GT-PRO.pdf"
 ---
 

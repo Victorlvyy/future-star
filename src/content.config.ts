@@ -21,6 +21,7 @@ const products = defineCollection({
     tags: z.array(z.string()).default([]),
     featured: z.boolean().default(false),
     order: z.number().default(99),
+    image: z.string().optional(),
     datasheet: z.string().optional(),
   }),
 });

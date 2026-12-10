@@ -22,6 +22,7 @@ tags:
   - "Multi COM &amp; LAN Series"
 featured: false
 order: 50
+image: "/images/products/aeolus-u4282.png"
 datasheet: "/downloads/aeolus-u4282.pdf"
 ---
 

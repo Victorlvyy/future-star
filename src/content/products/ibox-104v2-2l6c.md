@@ -24,6 +24,7 @@ specs:
 tags: ["Fanless", "Multi-COM", "Embedded"]
 featured: true
 order: 2
+image: "/images/products/ibox-104v2-2l6c.png"
 datasheet: "/downloads/IBOX-104V2-2L6C.pdf"
 ---
 

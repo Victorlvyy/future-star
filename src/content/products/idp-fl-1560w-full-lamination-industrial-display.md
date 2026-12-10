@@ -20,6 +20,7 @@ tags:
   - "IDP-FL Series"
 featured: false
 order: 50
+image: "/images/products/idp-fl-1560w-full-lamination-industrial-display.png"
 datasheet: "/downloads/idp-fl-1560w-full-lamination-industrial-display.pdf"
 ---
 

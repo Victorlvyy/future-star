@@ -30,6 +30,7 @@ tags:
   - "IPC With PCI/PCIe Slot"
 featured: false
 order: 50
+image: "/images/products/ibox-atc-8x2p.png"
 datasheet: "/downloads/ibox-atc-8x2p.pdf"
 ---
 

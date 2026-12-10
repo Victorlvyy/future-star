@@ -30,6 +30,7 @@ tags:
   - "Nvidia-Based solution"
 featured: false
 order: 50
+image: "/images/products/aibox-205-jsb10.png"
 datasheet: "/downloads/aibox-205-jsb10.pdf"
 ---
 

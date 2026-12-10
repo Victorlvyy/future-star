@@ -20,6 +20,7 @@ tags:
   - "Industrial Display"
 featured: false
 order: 50
+image: "/images/products/industrial-fully-laminated-touch-monitor-14-inch.png"
 datasheet: "/downloads/industrial-fully-laminated-touch-monitor-14-inch.pdf"
 ---
 

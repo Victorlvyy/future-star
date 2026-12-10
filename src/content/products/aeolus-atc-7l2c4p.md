@@ -29,6 +29,7 @@ tags:
   - "Multi COM &amp; LAN Series"
 featured: false
 order: 50
+image: "/images/products/aeolus-atc-7l2c4p.png"
 datasheet: "/downloads/aeolus-atc-7l2c4p.pdf"
 ---
 

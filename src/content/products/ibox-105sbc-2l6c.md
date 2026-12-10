@@ -29,6 +29,7 @@ tags:
   - "Single Board Computers"
 featured: false
 order: 50
+image: "/images/products/ibox-105sbc-2l6c.png"
 datasheet: "/downloads/ibox-105sbc-2l6c.pdf"
 ---
 

@@ -19,6 +19,7 @@ export interface ProductView {
     tags: string[];
     featured: boolean;
     order: number;
+    image?: string;
     datasheet?: string;
     overview?: string;
   };
@@ -56,7 +57,7 @@ export async function getProducts(): Promise<ProductView[]> {
             .map(s => ({ label: String(s.label ?? ''), value: String(s.value ?? '') })),
           tags: asArray<string>(d.tags).map(t => String(t)),
           featured: d.featured, order: d.order,
-          datasheet: d.datasheet, overview: d.overview,
+          image: d.image, datasheet: d.datasheet, overview: d.overview,
         },
       }));
     }

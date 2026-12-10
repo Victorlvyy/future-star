@@ -28,6 +28,7 @@ export interface ProductDoc {
   featured: boolean;
   order: number;
   overview: string;
+  image?: string;
   datasheet?: string;
 }
 
@@ -35,7 +36,7 @@ export interface ProductDoc {
 const PRODUCTS_QUERY = `*[_type == "product"] | order(order asc) {
   "id": coalesce(slug.current, string::split(_id, "-")[1]),
   name, model, category, series, summary,
-  features, specs, tags, featured, order, overview, datasheet
+  features, specs, tags, featured, order, overview, image, datasheet
 }`;
 
 export async function getProductsFromSanity(): Promise<ProductDoc[] | null> {

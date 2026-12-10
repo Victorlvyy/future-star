@@ -21,6 +21,7 @@ specs:
 tags: ["PCIe", "Expansion", "Machine Vision"]
 featured: false
 order: 5
+image: "/images/products/ibox-107.png"
 datasheet: "/downloads/IBOX-107.pdf"
 ---
 

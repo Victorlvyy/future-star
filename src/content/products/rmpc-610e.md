@@ -21,6 +21,7 @@ specs:
 tags: ["Rackmount", "4U", "Server"]
 featured: false
 order: 6
+image: "/images/products/rmpc-610e.png"
 datasheet: "/downloads/RMPC-610E.pdf"
 ---
 

@@ -28,7 +28,7 @@ const labelFor: Record<string, string> = {
       </div>
       <div class="detail-grid">
         <div class="detail-visual">
-          <ProductArt category={(product.data.category as any) in labelFor ? product.data.category as any : 'embedded'} size="large" />
+          <ProductArt category={(product.data.category as any) in labelFor ? product.data.category as any : 'embedded'} size="large" image={product.data.image} alt={`${product.data.model} industrial PC`} />
         </div>
         <div>
           <span class="eyebrow">{labelFor[product.data.category] || product.data.category} · {product.data.series}</span>

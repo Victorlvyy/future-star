@@ -106,6 +106,7 @@ async function main() {
       featured: Boolean(fm.featured),
       order: fm.order || 50,
       overview: body,
+      image: fm.image || undefined,
       datasheet: fm.datasheet || undefined,
     };
     try {

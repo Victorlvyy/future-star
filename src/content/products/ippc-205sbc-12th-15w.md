@@ -24,6 +24,7 @@ specs:
 tags: ["Panel PC", "Touch", "HMI", "IP65"]
 featured: true
 order: 3
+image: "/images/products/ippc-205sbc-12th-15w.png"
 datasheet: "/downloads/IPPC-205SBC-12TH-15W.pdf"
 ---
 

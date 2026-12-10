@@ -39,6 +39,7 @@ export const product = defineType({
     defineField({ name: 'featured', title: 'Featured on homepage', type: 'boolean', initialValue: false }),
     defineField({ name: 'order', title: 'Sort order', type: 'number', initialValue: 50 }),
     defineField({ name: 'overview', title: 'Overview (Markdown)', type: 'text', rows: 6 }),
+    defineField({ name: 'image', title: 'Product image path', type: 'string', description: 'e.g. /images/products/ibox-601-gt-pro.png (file in public/images/products)' }),
     defineField({ name: 'datasheet', title: 'Datasheet URL', type: 'string' }),
   ],
   preview: {

@@ -26,6 +26,7 @@ tags:
   - "IPPC-205SBC-12TH"
 featured: false
 order: 50
+image: "/images/products/ippc-205sbc-12th-21w.png"
 datasheet: "/downloads/ippc-205sbc-12th-21w.pdf"
 ---
 
