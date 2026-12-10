@@ -4,6 +4,7 @@
 > 备用地址：https://future-star.pages.dev （Cloudflare Pages，连接本仓库 `main` 分支自动部署）
 > 线上数据来源：**Sanity CMS**（Project ID `58mat7ul`，18 个产品）。构建环境变量在 Cloudflare Pages 项目设置里配置。
 > 域名 NS 已从阿里云迁到 Cloudflare；SSL 由 Cloudflare Pages 自动签发（Google Trust Services）。
+> **询盘表单**：真实发信已启用（FormSubmit 服务），收件邮箱 `victor.yuanping@qq.com`。首次使用需去该邮箱点一次激活链接（见下方"询盘表单"说明）。
 
 这是一个用 **Astro + Markdown** 重做的工业 PC 目录站示例，作为脱离 WordPress / Elementor 的"第二套模式"学习项目。它复刻了原站的核心功能：产品目录与筛选、产品详情（特性/规格/资料下载）、解决方案、下载中心、FAQ、询盘表单、文章。
 
@@ -68,9 +69,20 @@ src/
 2. 在 Cloudflare Pages 或 Vercel 导入仓库，构建命令填 `npm run build`，输出目录 `dist`。
 3. 绑定你的新域名（DNS 加一条 CNAME），自动获得 HTTPS 和全球 CDN。
 
+## 询盘表单发信
+
+表单在 `src/pages/contact.astro`，用 [FormSubmit](https://formsubmit.co/) 服务转发邮件——**无需注册、无需服务器、无需 API token**，静态站前端直接提交。
+
+- **收件邮箱**：`victor.yuanping@qq.com`（代码里通过 `PUBLIC_FORM_EMAIL` 环境变量配置，未设置时默认就是该邮箱）
+- **首次激活（只需一次）**：第一次有人提交表单后，FormSubmit 会向收件邮箱发一封标题含 "Activate Form" 的确认邮件，点里面的激活链接后，之后的提交才会真正转发到邮箱。激活前提交会看到友好提示，不会丢失。
+- **反垃圾**：表单带 honeypot 隐藏字段 + `_captcha` 参数；访客邮箱自动设为 Reply-To（`_replyto`），方便直接回复客户。
+- **邮件主题**：形如 `New enquiry from {姓名} — Brillcam IPC`。
+- 想换收件邮箱：改 `.env` 里的 `PUBLIC_FORM_EMAIL`（Cloudflare Pages 在项目的环境变量里设置），重新构建即可。
+
 ## 下一步可以探索
 
-- 接 Headless CMS（Sanity / Strapi），让非技术人员可视化编辑内容
-- 用 Astro Actions 或 Serverless Function 处理询盘表单发信
-- 批量把原站 120 个产品通过 WooCommerce REST API 导出成 Markdown
+- ~~接 Headless CMS~~ ✅ 已接入 Sanity（见 `SANITY_SETUP.md`）
+- ~~询盘表单发信~~ ✅ 已接入 FormSubmit
+- ~~批量把原站产品通过 WooCommerce REST API 导出成 Markdown~~ ✅ 见 `scripts/migrate.mjs`
 - 加多语言（Astro i18n）
+- 需要更强的发信能力（自定义域名发件人、无广告）时可换 Resend + Serverless Function
