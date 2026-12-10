@@ -122,13 +122,15 @@ ul { margin: 0 0 1em; padding-left: 1.2em; }
 .product-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: #cdd9e6; }
 .product-thumb {
   height: 168px; background: linear-gradient(160deg, #f2f6fa, #e7eef5);
-  display: grid; place-items: center; border-bottom: 1px solid var(--line); position: relative;
+  border-bottom: 1px solid var(--line); position: relative; overflow: hidden;
 }
+/* 图片容器用绝对定位撑满灰色区并留内边距，边界确定，图片才能被 contain 住 */
+.product-thumb .art { position: absolute; inset: 14px; width: auto; height: auto; }
 .product-thumb svg { width: 74%; height: 74%; }
 .product-badge {
   position: absolute; top: 12px; left: 12px; background: var(--accent); color: #fff;
   font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
-  padding: 4px 9px; border-radius: 4px;
+  padding: 4px 9px; border-radius: 4px; z-index: 2;
 }
 .product-body { padding: 18px 18px 20px; display: flex; flex-direction: column; flex: 1; }
 .product-model { font-size: 11px; font-weight: 700; letter-spacing: .1em; color: var(--accent); text-transform: uppercase; }
@@ -154,8 +156,10 @@ ul { margin: 0 0 1em; padding-left: 1.2em; }
 .detail-grid { display: grid; grid-template-columns: .95fr 1.05fr; gap: 48px; align-items: start; }
 .detail-visual {
   background: linear-gradient(160deg, #f2f6fa, #e3ecf4); border: 1px solid var(--line);
-  border-radius: 14px; padding: 40px; display: grid; place-items: center; position: sticky; top: 96px;
+  border-radius: 14px; padding: 40px; position: sticky; top: 96px;
+  min-height: 380px; display: flex; align-items: center; justify-content: center; overflow: hidden;
 }
+.detail-visual .art { width: 100%; max-width: 520px; }
 .detail-visual svg { width: 100%; }
 .detail h1 { font-size: clamp(28px, 3.4vw, 40px); }
 .detail .lead { font-size: 16px; color: var(--ink-soft); }
