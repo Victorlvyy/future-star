@@ -1,5 +1,5 @@
 import { getCollection } from 'astro:content';
-import { getProductsFromSanity, isSanityEnabled, resolveImageUrl, resolveFileUrl, type ImageField, type ProductDoc, type CpuDoc } from './sanity';
+import { getProductsFromSanity, isSanityEnabled, resolveImageUrl, resolveFileUrl, type ImageField, type ProductDoc, type CpuDoc, type SpecTable } from './sanity';
 
 /**
  * 统一内容层：页面只调用这里，不关心内容来自 Markdown 还是 Sanity。
@@ -16,6 +16,7 @@ export interface ProductView {
     summary: string;
     features: string[];
     specs: { label: string; value: string }[];
+    specTable?: SpecTable | null;
     cpus: CpuDoc[];
     tags: string[];
     featured: boolean;
@@ -72,6 +73,7 @@ export async function getProducts(): Promise<ProductView[]> {
           specs: asArray<{ label: string; value: string }>(d.specs)
             .filter(s => s && typeof s === 'object')
             .map(s => ({ label: String(s.label ?? ''), value: String(s.value ?? '') })),
+          specTable: d.specTable || null,
           cpus: asArray<CpuDoc>(d.cpus)
             .filter(c => c && typeof c === 'object' && Boolean(c.model))
             .map(c => ({
@@ -113,6 +115,33 @@ export async function getProducts(): Promise<ProductView[]> {
 export async function getProduct(slug: string): Promise<ProductView | undefined> {
   const all = await getProducts();
   return all.find(p => p.id === slug);
+}
+
+/**
+ * 取产品最终要渲染的规格表。
+ * 优先用后台多列表格 specTable；没有则把旧的两列 specs 转成
+ * 「Specification / Value」两列表，保证迁移期和 Markdown 回退都能正常显示。
+ */
+export function effectiveSpecTable(p: ProductView): SpecTable | null {
+  const t = p.data.specTable;
+  if (t && Array.isArray((t as any).columns) && (t as any).columns.length && Array.isArray((t as any).rows)) {
+    return {
+      columns: (t as any).columns.map((c: any) => ({
+        title: String(c?.title ?? ''),
+        width: Number(c?.width) > 0 ? Number(c.width) : undefined,
+      })),
+      rows: (t as any).rows.map((r: any) => ({
+        cells: Array.isArray(r?.cells) ? r.cells.map((x: any) => String(x ?? '')) : [],
+      })),
+    };
+  }
+  if (p.data.specs && p.data.specs.length) {
+    return {
+      columns: [{ title: 'Specification', width: 200 }, { title: 'Value' }],
+      rows: p.data.specs.map(s => ({ cells: [s.label, s.value] })),
+    };
+  }
+  return null;
 }
 
 export async function getContentSource(): Promise<'markdown' | 'sanity'> {

@@ -1,6 +1,7 @@
 import { defineField, defineType } from 'sanity';
 import { MultiImageInput } from '../components/MultiImageInput';
 import { SpecsInput } from '../components/SpecsInput';
+import { SpecTableInput } from '../components/SpecTableInput';
 import { CpuPickerInput } from '../components/CpuPickerInput';
 
 // 产品文档类型：字段与 Astro 的 content.config.ts schema 一一对应
@@ -32,13 +33,28 @@ export const product = defineType({
       description: 'One feature per line',
     }),
     defineField({
-      name: 'specs', title: 'Specifications', type: 'array',
+      name: 'specTable', title: 'Specifications (multi-column)', type: 'object',
+      components: { input: SpecTableInput },
+      fields: [
+        defineField({ name: 'columns', title: 'Columns', type: 'array', of: [{ type: 'object', name: 'specColumn', fields: [
+          defineField({ name: 'title', title: 'Header', type: 'string' }),
+          defineField({ name: 'width', title: 'Width (px)', type: 'number' }),
+        ]}] }),
+        defineField({ name: 'rows', title: 'Rows', type: 'array', of: [{ type: 'object', name: 'specRow', fields: [
+          defineField({ name: 'cells', title: 'Cells', type: 'array', of: [{ type: 'string' }] }),
+        ]}] }),
+      ],
+      description: 'Multi-column spec table. First column = row label; add data columns for different CPU/config variants. Set each column width in px. Use the custom editor below.',
+    }),
+    defineField({
+      name: 'specs', title: 'Legacy specifications (hidden, do not use)', type: 'array',
       components: { input: SpecsInput },
+      hidden: true,
       of: [{ type: 'object', name: 'spec', fields: [
         defineField({ name: 'label', title: 'Label', type: 'string' }),
         defineField({ name: 'value', title: 'Value', type: 'string' }),
       ]}],
-      description: 'Each row is a label / value pair. Fill in line by line or bulk paste two columns from Excel. Rendered as a full-width table on the site.',
+      description: 'Legacy label/value data kept for compatibility. The site uses specTable first, then falls back to this.',
     }),
     defineField({
       name: 'cpus', title: 'Supported CPUs', type: 'array',

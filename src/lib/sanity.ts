@@ -89,6 +89,12 @@ export interface CpuDoc {
   socket?: string;
 }
 
+/** 多列规格表：columns 控表头与列宽（px），rows.cells 与 columns 一一对应 */
+export interface SpecTable {
+  columns: { title: string; width?: number }[];
+  rows: { cells: string[] }[];
+}
+
 export interface ProductDoc {
   id: string;
   name: string;
@@ -98,6 +104,7 @@ export interface ProductDoc {
   summary: string;
   features: string[];
   specs: { label: string; value: string }[];
+  specTable?: SpecTable | null;
   cpus?: CpuDoc[];
   tags: string[];
   featured: boolean;
@@ -114,7 +121,7 @@ export interface ProductDoc {
 const PRODUCTS_QUERY = `*[_type == "product"] | order(order asc) {
   "id": coalesce(slug.current, string::split(_id, "-")[1]),
   name, model, category, series, summary,
-  features, specs, tags, featured, order, overview,
+  features, specs, specTable, tags, featured, order, overview,
   image, coverImage, images, datasheet,
   "cpus": cpus[]-> { _id, model, architecture, graphics, cores, frequency, tdp, order, brand, generation, socket }
 }`;

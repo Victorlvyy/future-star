@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProductGallery from '../../components/ProductGallery.astro';
-import { getProducts, getProduct } from '../../lib/content';
+import { getProducts, getProduct, effectiveSpecTable } from '../../lib/content';
 import { parseOverview } from '../../lib/overview';
 
 export async function getStaticPaths() {
@@ -17,6 +17,7 @@ if (!product) throw new Error(`Product not found: ${slug}`);
 // Sanity 用 overview 字段；Markdown 回退用正文 body（两种来源都可能是 markdown 风格的 ## 段落）
 const overviewRaw = product.source === 'sanity' ? (product.data.overview || '') : (product.body || '');
 const ov = parseOverview(overviewRaw);
+const specTable = effectiveSpecTable(product);
 
 const labelFor: Record<string, string> = {
   embedded: 'Embedded PC', 'panel-pc': 'Panel PC', display: 'Industrial Display',
@@ -62,7 +63,7 @@ const labelFor: Record<string, string> = {
     </div>
   </section>
 
-  {product.data.specs.length > 0 && (
+  {specTable && (
     <section class="section specs-section">
       <div class="wrap detail-wrap">
         <span class="eyebrow" data-i18n="common.technicalData">Technical data</span>
@@ -71,10 +72,28 @@ const labelFor: Record<string, string> = {
           <span data-i18n="detail.specLead" data-i18n-n={product.data.model}>Detailed specifications for {product.data.model}.</span>
         </p>
         <div class="spec-table-wrap">
-          <table class="spec-table spec-table-wide">
+          <table class="spec-table spec-table-wide spec-table-multi">
+            <colgroup>
+              {specTable.columns.map((c: any) => (
+                <col style={c.width ? `width:${Number(c.width)}px;min-width:${Number(c.width)}px` : undefined} />
+              ))}
+            </colgroup>
+            <thead>
+              <tr>
+                {specTable.columns.map((c: any, i: number) => (
+                  <th class={i === 0 ? 'spec-rowhead' : undefined}>{c.title || (i === 0 ? 'Specification' : '')}</th>
+                ))}
+              </tr>
+            </thead>
             <tbody>
-              {product.data.specs.map((s: { label: string; value: string }) => (
-                <tr><th>{s.label}</th><td>{s.value}</td></tr>
+              {specTable.rows.map((r: any) => (
+                <tr>
+                  {specTable.columns.map((_: any, i: number) => (
+                    i === 0
+                      ? <th class="spec-rowhead">{(r.cells[i] ?? '')}</th>
+                      : <td>{(r.cells[i] ?? '') || '—'}</td>
+                  ))}
+                </tr>
               ))}
             </tbody>
           </table>
