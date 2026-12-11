@@ -1,5 +1,5 @@
 import { getCollection } from 'astro:content';
-import { getProductsFromSanity, getSiteSettingsFromSanity, isSanityEnabled, resolveImageUrl, resolveFileUrl, type ImageField, type ProductDoc, type CpuDoc, type SpecTable, type SiteSettingsDoc } from './sanity';
+import { getProductsFromSanity, getSiteSettingsFromSanity, getCategoriesFromSanity, isSanityEnabled, resolveImageUrl, resolveFileUrl, type ImageField, type ProductDoc, type CpuDoc, type SpecTable, type SiteSettingsDoc } from './sanity';
 
 /**
  * 统一内容层：页面只调用这里，不关心内容来自 Markdown 还是 Sanity。
@@ -153,6 +153,49 @@ export async function getContentSource(): Promise<'markdown' | 'sanity'> {
   if (!isSanityEnabled) return 'markdown';
   const docs = await getProductsFromSanity();
   return docs && docs.length ? 'sanity' : 'markdown';
+}
+
+/** 产品分类视图：i18n 为内置分类的多语 key，自建分类留空则用后台原文 */
+export interface CategoryView {
+  value: string;
+  label: string;
+  i18n?: string;
+  description?: string;
+  count?: number;
+}
+
+/** 内置分类默认值（Sanity 未建 category 文档时回退），i18n key 对应 src/lib/i18n.ts */
+export const DEFAULT_CATEGORIES: CategoryView[] = [
+  { value: 'embedded', label: 'Embedded PC', i18n: 'cat.embedded' },
+  { value: 'panel-pc', label: 'Panel PC', i18n: 'cat.panel-pc' },
+  { value: 'display', label: 'Industrial Display', i18n: 'cat.display' },
+  { value: 'rackmount', label: 'Rackmount IPC', i18n: 'cat.rackmount' },
+  { value: 'edge-ai', label: 'Edge AI PC', i18n: 'cat.edge-ai' },
+];
+
+/**
+ * 取最终分类列表：优先 Sanity 自建文档，并把每个分类的实际产品数带上。
+ * 自建分类在后台填了 i18nKey 才参与多语翻译，否则所有语言显示后台原文。
+ */
+export async function getCategories(products?: ProductView[]): Promise<CategoryView[]> {
+  const docs = await getCategoriesFromSanity();
+  const list: CategoryView[] = docs && docs.length
+    ? docs
+        .filter(d => d && d.value)
+        .map(d => ({
+          value: String(d.value),
+          label: String(d.title || d.value),
+          i18n: d.i18nKey ? String(d.i18nKey) : undefined,
+          description: d.description ? String(d.description) : undefined,
+        }))
+    : DEFAULT_CATEGORIES.map(c => ({ ...c }));
+
+  if (products) {
+    const counts: Record<string, number> = {};
+    products.forEach(p => { counts[p.data.category] = (counts[p.data.category] || 0) + 1; });
+    list.forEach(c => { c.count = counts[c.value] || 0; });
+  }
+  return list;
 }
 
 /** 页眉 / 页尾默认值：Sanity 没配置或字段留空时就用这些，保证外观不变 */

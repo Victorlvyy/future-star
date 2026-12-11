@@ -28,6 +28,11 @@ export const DICT: Record<string, Entry> = {
   'nav.faq': { ru: 'Вопросы и ответы', ar: 'الأسئلة الشائعة', es: 'Preguntas frecuentes', pt: 'Perguntas frequentes' },
   'nav.contact': { ru: 'Контакты', ar: 'اتصل بنا', es: 'Contacto', pt: 'Contato' },
   'nav.quote': { ru: 'Запросить цену', ar: 'اطلب عرض سعر', es: 'Solicitar cotización', pt: 'Solicitar orçamento' },
+  'nav.menu.browse': { ru: 'По категориям', ar: 'تصفح حسب الفئة', es: 'Por categoría', pt: 'Por categoria' },
+  'nav.menu.featured': { ru: 'Популярные модели', ar: 'الطرازات الشائعة', es: 'Modelos destacados', pt: 'Modelos em destaque' },
+  'nav.menu.viewAll': { ru: 'Все продукты', ar: 'عرض كل المنتجات', es: 'Ver todos los productos', pt: 'Ver todos os produtos' },
+  'nav.menu.allDesc': { ru: 'Все линейки промышленных компьютеров', ar: 'جميع خطوط أجهزة الكمبيوتر الصناعية', es: 'Todas las líneas de computadoras industriales', pt: 'Todas as linhas de computadores industriais' },
+  'nav.menu.products': { ru: 'продукты', ar: 'منتج', es: 'productos', pt: 'produtos' },
   'nav.toggle': { ru: 'Переключить меню', ar: 'تبديل القائمة', es: 'Alternar menú', pt: 'Alternar menu' },
   'topbar.tagline': { ru: 'Надёжные промышленные вычисления · Безвентиляторные · Edge AI · OEM/ODM', ar: 'حوسبة صناعية موثوقة · بدون مراوح · Edge AI · OEM/ODM', es: 'Computación industrial fiable · Sin ventilador · Edge AI · OEM/ODM', pt: 'Computação industrial confiável · Sem ventoinha · Edge AI · OEM/ODM' },
 

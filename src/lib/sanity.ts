@@ -89,6 +89,16 @@ export interface CpuDoc {
   socket?: string;
 }
 
+/** 产品分类文档（Studio 里可自行新增/改名/排序） */
+export interface CategoryDoc {
+  _id?: string;
+  title?: string;       // 显示名，如 Embedded PC
+  value?: string;       // URL / product.category 使用的值，如 embedded
+  order?: number;
+  description?: string; // 简短说明，供页眉下拉菜单用
+  i18nKey?: string;     // 内置分类的多语 key；自定义分类留空则用后台原文
+}
+
 /**
  * 多列规格表：columns 控表头与列宽（px），rows.cells 与 columns 一一对应。
  * headerMode:
@@ -140,6 +150,21 @@ export async function getProductsFromSanity(): Promise<ProductDoc[] | null> {
     return await sanityClient.fetch(PRODUCTS_QUERY);
   } catch (err) {
     console.warn('[sanity] fetch failed, falling back to Markdown:', err);
+    return null;
+  }
+}
+
+const CATEGORIES_QUERY = `*[_type == "category"] | order(order asc) {
+  _id, title, value, order, description, i18nKey
+}`;
+
+/** 从 Sanity 读取自建分类；无数据返回 null，交由 content.ts 回退默认值 */
+export async function getCategoriesFromSanity(): Promise<CategoryDoc[] | null> {
+  if (!sanityClient) return null;
+  try {
+    return await sanityClient.fetch(CATEGORIES_QUERY);
+  } catch (err) {
+    console.warn('[sanity] categories fetch failed, using defaults:', err);
     return null;
   }
 }

@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useClient } from 'sanity';
 import { Box, Button, Dialog, Flex, Select, Stack, Text } from '@sanity/ui';
 import { PRODUCT_CATEGORIES } from '../categories';
+
+interface Cat { value: string; title: string; }
 
 /**
  * 文档操作：把当前产品移动到另一个 Category。
@@ -14,6 +16,17 @@ export function MoveCategoryAction(props: any) {
   const [target, setTarget] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [cats, setCats] = useState<Cat[]>(PRODUCT_CATEGORIES.map(c => ({ value: c.value, title: c.title })));
+
+  useEffect(() => {
+    client.fetch(`*[_type == "category" && defined(value)] | order(order asc){value, title}`)
+      .then((docs: any[]) => {
+        if (Array.isArray(docs) && docs.length) {
+          setCats(docs.map(d => ({ value: String(d.value), title: String(d.title || d.value) })));
+        }
+      })
+      .catch(() => { /* 拉取失败保留内置分类 */ });
+  }, [client]);
 
   const doc = draft || published;
   const current: string = doc?.category || '';
@@ -70,9 +83,12 @@ export function MoveCategoryAction(props: any) {
                   onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setTarget(e.currentTarget.value)}
                 >
                   <option value="">Uncategorized</option>
-                  {PRODUCT_CATEGORIES.map((c) => (
+                  {cats.map((c) => (
                     <option key={c.value} value={c.value}>{c.title}</option>
                   ))}
+                  {current && !cats.some(c => c.value === current) && (
+                    <option value={current}>{current} (missing category)</option>
+                  )}
                 </Select>
               </label>
               <Text size={1} muted>

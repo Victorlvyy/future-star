@@ -1,14 +1,17 @@
 import { defineConfig } from 'sanity';
 import { structureTool } from 'sanity/structure';
 import { presentationTool, defineLocations } from 'sanity/presentation';
+import { createClient } from '@sanity/client';
 import { schemaTypes } from './schemas';
-import { PRODUCT_CATEGORIES } from './categories';
 import { MoveCategoryAction } from './components/MoveCategoryAction';
 
 // Sanity 项目信息。Project ID / Dataset 是公开值，直接写死即可；
 // 部署用的 API Token 只通过环境变量 SANITY_AUTH_TOKEN 提供，不写进代码。
 const projectId = '58mat7ul';
 const dataset = 'production';
+
+// Structure 里动态读取分类用的只读客户端（公开数据集，无需 token）
+const studioClient = createClient({ projectId, dataset, apiVersion: '2024-01-01', useCdn: false });
 
 // Presentation（可视化预览）开关。
 // 目前只开启"在 Studio 里看线上页面 + 点产品跳到对应页面"，
@@ -44,23 +47,30 @@ export default defineConfig({
         S.list()
           .title('Content')
           .items([
-            // Product 目录下的子项：全部产品 + 按 Category 分组 + 未分类
+            // Products 目录：全部产品 + 按自建分类动态分组 + 未分类
+            // 分类来自 Content → Product categories，新增/改名后刷新 Studio 即出现
             S.listItem()
               .title('Products')
               .id('products')
-              .child(
-                S.list()
+              .child(async () => {
+                let cats: { title: string; value: string }[] = [];
+                try {
+                  cats = await studioClient.fetch(
+                    `*[_type == "category" && defined(value)] | order(order asc){title, value}`
+                  );
+                } catch { /* 拉取失败时只显示 All / Uncategorized */ }
+                return S.list()
                   .title('Products')
                   .items([
                     S.documentTypeListItem('product').title('All products'),
                     S.divider(),
-                    ...PRODUCT_CATEGORIES.map((c) =>
+                    ...cats.map((c) =>
                       S.listItem()
-                        .title(c.title)
+                        .title(c.title || c.value)
                         .id(`product-category-${c.value}`)
                         .child(
                           S.documentList()
-                            .title(c.title)
+                            .title(c.title || c.value)
                             .filter('_type == "product" && category == $category')
                             .params({ category: c.value })
                             .defaultOrdering([{ field: 'order', direction: 'asc' }])
@@ -76,8 +86,9 @@ export default defineConfig({
                           .filter('_type == "product" && !defined(category)')
                           .defaultOrdering([{ field: 'order', direction: 'asc' }])
                       ),
-                  ])
-              ),
+                  ]);
+              }),
+            S.documentTypeListItem('category').title('Product categories'),
             S.documentTypeListItem('cpu').title('CPU Library'),
             S.divider(),
             // 单例：站点设置（页眉 / 页尾）

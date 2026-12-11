@@ -1,17 +1,15 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProductArt from '../../components/ProductArt.astro';
-import { getProducts } from '../../lib/content';
+import { getProducts, getCategories } from '../../lib/content';
 
 const products = (await getProducts()).sort((a, b) => a.data.order - b.data.order);
 
-const categories: { key: string; label: string; i18n: string }[] = [
+// 分类来自 Sanity 自建文档（Content → Product categories），新增后自动出现在筛选器
+const cats = await getCategories(products);
+const categories: { key: string; label: string; i18n?: string }[] = [
   { key: 'all', label: 'All products', i18n: 'products.all' },
-  { key: 'embedded', label: 'Embedded PC', i18n: 'cat.embedded' },
-  { key: 'panel-pc', label: 'Panel PC', i18n: 'cat.panel-pc' },
-  { key: 'display', label: 'Industrial Display', i18n: 'cat.display' },
-  { key: 'rackmount', label: 'Rackmount IPC', i18n: 'cat.rackmount' },
-  { key: 'edge-ai', label: 'Edge AI PC', i18n: 'cat.edge-ai' },
+  ...cats.map(c => ({ key: c.value, label: c.label, i18n: c.i18n })),
 ];
 const labelFor = (key: string) => categories.find(c => c.key === key)?.label ?? key;
 ---

@@ -147,17 +147,23 @@ PDF 和图片一样，**存在 Sanity 资产库**。目前 18 个产品里有 11
 
 ---
 
-## 三·补四、按分类管理产品 / 移动分类
+## 三·补四、自建产品分类 / 移动分类
 
-Studio 左侧 **Content → Products** 已按分类拆成子目录，和产品的 **Category** 字段一一对应：
+分类不再写死在代码里，全部在 Studio 后台维护，改完 Publish 会自动重建网站。
 
-- All products（全部）
-- Embedded PC / Panel PC / Industrial Display / Rackmount IPC / Edge AI PC
-- Uncategorized（未填分类的兜底目录）
+**新增 / 改名分类**：Studio 左侧 **Content → Product categories** → 右上角 **Create** 新建分类文档：
 
-打开某个产品后，顶部工具栏有 **Move category** 按钮：点开后选目标分类 → **Move**，这个产品就会移到对应目录（本质是改写 category 字段，前台分类筛选也会同步变化）。移动前建议先保存当前编辑内容。
+- **Display name**：前台显示的分类名（如 `Embedded PC`），随时可改。
+- **URL value**：英文小写+连字符（如 `embedded`），产品归属和筛选链接都用它；**保存后不要随意改**，否则已归属产品会失联。
+- **Short description**：一句话简介，显示在页眉 Products 下拉菜单里（可选）。
+- **Translation key**：内置 5 个分类预填了多语键（如 `cat.embedded`）；**自建分类留空**即可，前台所有语言会直接显示上面填的英文显示名。
+- **Sort order**：数字越小越靠前。
 
-> 分类目录的分组依据是 `category` 字段的 value，不是显示名。要新增/改名分类，修改 `studio/categories.ts` 后重新部署 Studio；已有产品的 category 值必须一起同步，否则会落到 Uncategorized。
+**分类同步到网站的地方**：产品列表页筛选按钮、详情页分类名、首页产品徽章，**以及页眉 Products 下拉菜单**都会自动包含自建分类。新增后 Publish，网站自动重建即可看到，无需改代码。
+
+**给产品归分类**：打开产品 → **Category** 字段的下拉里会列出所有自建分类，选一个即可。顶部工具栏的 **Move category** 按钮也能批量移动（本质是改写 category 字段）。下拉拉取不到分类时会回退到内置的 5 个分类。
+
+> 首次已用 `scripts/setup-categories.mjs` 把内置 5 个分类写成 Sanity 文档，以后都在后台维护，不用再改 `studio/categories.ts`（该文件仅作拉取失败时的兜底）。
 
 ---
 

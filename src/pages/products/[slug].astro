@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCategories } from '../../lib/content';
 import ProductGallery from '../../components/ProductGallery.astro';
 import { getProducts, getProduct, effectiveSpecTable } from '../../lib/content';
 import { parseOverview } from '../../lib/overview';
@@ -14,15 +15,15 @@ const { slug } = Astro.props;
 const product = await getProduct(slug);
 if (!product) throw new Error(`Product not found: ${slug}`);
 
+// 分类显示名从 Sanity 自建分类读取；同时用于无效分类时 ProductArt 的兜底图形
+const categoryDocs = await getCategories();
+const labelFor: Record<string, string> = Object.fromEntries(categoryDocs.map(c => [c.value, c.label]));
+const knownCategory = categoryDocs.some(c => c.value === product.data.category);
+
 // Sanity 用 overview 字段；Markdown 回退用正文 body（两种来源都可能是 markdown 风格的 ## 段落）
 const overviewRaw = product.source === 'sanity' ? (product.data.overview || '') : (product.body || '');
 const ov = parseOverview(overviewRaw);
 const specTable = effectiveSpecTable(product);
-
-const labelFor: Record<string, string> = {
-  embedded: 'Embedded PC', 'panel-pc': 'Panel PC', display: 'Industrial Display',
-  rackmount: 'Rackmount IPC', 'edge-ai': 'Edge AI PC',
-};
 ---
 
 <BaseLayout title={`${product.data.model} | TP-IPC`} description={product.data.summary}>
@@ -34,7 +35,7 @@ const labelFor: Record<string, string> = {
       <div class="detail-grid">
         <div class="detail-visual">
           <ProductGallery
-            category={(product.data.category as any) in labelFor ? product.data.category as any : 'embedded'}
+            category={knownCategory ? product.data.category as any : 'embedded'}
             images={product.data.gallery?.length ? product.data.gallery : product.data.image ? [product.data.image] : []}
             alts={product.data.galleryAlts}
             alt={product.data.imageAlt || product.data.model}
@@ -109,7 +110,7 @@ const labelFor: Record<string, string> = {
   )}
 
   {(ov.overview.length > 0 || ov.overviewBullets.length > 0 || ov.sections.length > 0) && (
-    <section class="section section-soft prose prose-full detail-sub">
+    <section class="section prose prose-full detail-sub">
       <div class="wrap detail-wrap">
         {ov.overview.length > 0 && (
           <div class="ov-block">

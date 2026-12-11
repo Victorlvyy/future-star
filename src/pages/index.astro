@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProductArt from '../components/ProductArt.astro';
-import { getProducts } from '../lib/content';
+import { getProducts, getCategories } from '../lib/content';
 
 const products = await getProducts();
 const solutions = await getCollection('solutions');
@@ -12,13 +12,9 @@ const featured = products
   .slice(0, 3);
 const sortedSolutions = solutions.sort((a, b) => a.data.order - b.data.order);
 
-const categoryLabels: Record<string, string> = {
-  embedded: 'Embedded PC',
-  'panel-pc': 'Panel PC',
-  display: 'Display',
-  rackmount: 'Rackmount',
-  'edge-ai': 'Edge AI',
-};
+const categoryLabels: Record<string, string> = Object.fromEntries(
+  (await getCategories()).map(c => [c.value, c.label])
+);
 ---
 
 <BaseLayout title="TP-IPC | Industrial Computing Solutions for AI & Embedded Systems">
