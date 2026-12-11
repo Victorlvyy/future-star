@@ -34,7 +34,7 @@ export const product = defineType({
           hidden: true, // 表头样式在上面自定义编辑器里选择，此处仅存数据
           options: {
             list: [
-              { title: 'Single merged title (e.g. Specification) — new columns go under it', value: 'merged' },
+              { title: 'Single merged title (defaults to product model) — new columns go under it', value: 'merged' },
               { title: 'Editable title for each column', value: 'columns' },
               { title: 'No header row', value: 'none' },
             ],
@@ -43,9 +43,9 @@ export const product = defineType({
           description: 'Merged = one custom title spanning the whole table; Columns = old per-column titles; None = hide the header row.',
         }),
         defineField({
-          name: 'mergedTitle', title: 'Merged header title', type: 'string', initialValue: 'Specification',
+          name: 'mergedTitle', title: 'Merged header title', type: 'string',
           hidden: true, // 同上，在自定义编辑器里填写
-          description: 'Shown only when Header style = Single merged title. Rename it freely (e.g. Model comparison).',
+          description: 'Shown only when Header style = Single merged title. Defaults to the product model; rename it freely.',
         }),
         defineField({ name: 'columns', title: 'Columns', type: 'array', of: [{ type: 'object', name: 'specColumn', fields: [
           defineField({ name: 'title', title: 'Header', type: 'string' }),

@@ -1,5 +1,5 @@
 import React from 'react';
-import { set } from 'sanity';
+import { set, useFormValue } from 'sanity';
 
 /**
  * Specifications 多列表格编辑器（完全自渲染，不用 JSX 以规避构建期的 JSX 编译问题）。
@@ -63,7 +63,9 @@ export function SpecTableInput(props: any) {
 
   const rawAny = raw as any;
   const headerMode: 'merged' | 'columns' | 'none' = rawAny.headerMode || 'merged';
-  const mergedTitle: string = String(rawAny.mergedTitle ?? 'Specification');
+  // 默认表头取当前产品型号；后台可随时手改，留空时前台也会自动回退到型号
+  const productModel = String(useFormValue(['model']) || '');
+  const mergedTitle: string = String(rawAny.mergedTitle ?? '') || productModel;
 
   function commit(cols: SpecColumn[], rws: SpecRow[], extra?: Record<string, any>) {
     // 展开 raw 保留 headerMode / mergedTitle 等其它字段，避免整体 set 时丢失
@@ -175,7 +177,7 @@ export function SpecTableInput(props: any) {
       ? React.createElement('div', { style: { display: 'flex', gap: 8, alignItems: 'center' } },
           React.createElement('span', { style: { fontSize: 12, color: '#556' } }, 'Title:'),
           React.createElement('input', {
-            type: 'text', value: mergedTitle, placeholder: 'Specification',
+            type: 'text', value: mergedTitle, placeholder: productModel || 'Product model',
             onChange: (e: React.ChangeEvent<HTMLInputElement>) => patchHeader({ mergedTitle: e.target.value }),
             style: { ...headInput, maxWidth: 320 },
           })
@@ -188,7 +190,7 @@ export function SpecTableInput(props: any) {
     'div',
     { key: 'hint', style: { fontSize: 12, color: '#556', marginBottom: 10, lineHeight: 1.55 } },
     headerMode === 'merged'
-      ? 'The whole header row shows one title above. Every data column (including columns you add later) sits under it. First column = row label (e.g. LAN / USB). Set each column width in pixels.'
+      ? 'The whole header row shows one title above — it defaults to the product model and you can rename it freely. Every data column (including columns you add later) sits under it. First column = row label (e.g. LAN / USB). Set each column width in pixels.'
       : headerMode === 'none'
         ? 'No header row is shown on the site. First column = row label; the rest are data columns. Set each column width in pixels.'
         : 'Each column shows its own editable title. First column = row label (e.g. LAN / USB). Add data columns for each CPU option or model. Set each column width in pixels.'

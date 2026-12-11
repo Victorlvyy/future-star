@@ -133,9 +133,9 @@ export function effectiveSpecTable(p: ProductView): SpecTable | null {
       rows: (t as any).rows.map((r: any) => ({
         cells: Array.isArray(r?.cells) ? r.cells.map((x: any) => String(x ?? '')) : [],
       })),
-      // 旧数据没有 headerMode：默认合并为一个 Specification 表头（不再显示 Value）
+      // 旧数据没有 headerMode：默认合并为一个表头（不再显示 Value），标题默认取产品型号
       headerMode: (t as any).headerMode || 'merged',
-      mergedTitle: String((t as any).mergedTitle ?? 'Specification'),
+      mergedTitle: String((t as any).mergedTitle ?? p.data.model),
     };
   }
   if (p.data.specs && p.data.specs.length) {
@@ -143,7 +143,7 @@ export function effectiveSpecTable(p: ProductView): SpecTable | null {
       columns: [{ title: 'Specification', width: 200 }, { title: 'Value' }],
       rows: p.data.specs.map(s => ({ cells: [s.label, s.value] })),
       headerMode: 'merged',
-      mergedTitle: 'Specification',
+      mergedTitle: p.data.model,
     };
   }
   return null;

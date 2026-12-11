@@ -81,7 +81,7 @@ const labelFor: Record<string, string> = {
             {(specTable.headerMode || 'merged') !== 'none' && (
               <thead>
                 {(specTable.headerMode || 'merged') === 'merged' ? (
-                  <tr><th class="spec-merged-head" colspan={specTable.columns.length}>{specTable.mergedTitle || 'Specification'}</th></tr>
+                  <tr><th class="spec-merged-head" colspan={specTable.columns.length}>{specTable.mergedTitle || product.data.model}</th></tr>
                 ) : (
                   <tr>
                     {specTable.columns.map((c: any, i: number) => (
