@@ -66,10 +66,9 @@ export const product = defineType({
       components: { input: MultiImageInput },
       of: [
         defineField({
-          name: 'detailImage',
-          title: 'Image',
           type: 'image',
-          options: { hotspot: true, collapsible: false },
+          title: 'Image',
+          options: { hotspot: true, collapsible: false, collapsed: false },
           fields: [
             defineField({ name: 'alt', title: 'Alt text', type: 'string' }),
           ],
