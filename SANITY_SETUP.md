@@ -96,7 +96,7 @@ Sanity API 实时更新
         ↓
 Astro 构建时从 Sanity 拉取 → 生成静态页
         ↓
-Cloudflare Pages 自动重新部署（需配 webhook）
+Cloudflare Pages 自动重新部署（webhook 已配置）
 ```
 
 ## 与 WordPress 的对比

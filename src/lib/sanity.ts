@@ -87,14 +87,17 @@ export interface ProductDoc {
   order: number;
   overview: string;
   image?: ImageField;
+  coverImage?: ImageField;
+  images?: ImageField[];
   datasheet?: FileField;
 }
 
-// GROQ 同时取 image 字段整体（可能是字符串或资产对象）；URL 解析交给 resolveImageUrl
+// GROQ 取新旧图片字段；URL 解析统一交给 resolveImageUrl
 const PRODUCTS_QUERY = `*[_type == "product"] | order(order asc) {
   "id": coalesce(slug.current, string::split(_id, "-")[1]),
   name, model, category, series, summary,
-  features, specs, tags, featured, order, overview, image, datasheet
+  features, specs, tags, featured, order, overview,
+  image, coverImage, images, datasheet
 }`;
 
 export async function getProductsFromSanity(): Promise<ProductDoc[] | null> {

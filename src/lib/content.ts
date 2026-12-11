@@ -1,5 +1,5 @@
 import { getCollection } from 'astro:content';
-import { getProductsFromSanity, isSanityEnabled, resolveImageUrl, resolveFileUrl, type ProductDoc } from './sanity';
+import { getProductsFromSanity, isSanityEnabled, resolveImageUrl, resolveFileUrl, type ImageField, type ProductDoc } from './sanity';
 
 /**
  * 统一内容层：页面只调用这里，不关心内容来自 Markdown 还是 Sanity。
@@ -19,7 +19,8 @@ export interface ProductView {
     tags: string[];
     featured: boolean;
     order: number;
-    image?: string;
+    image?: string; // 首页/列表封面图（优先 coverImage，回退旧 image）
+    gallery?: string[]; // 详情页轮播图
     datasheet?: string;
     overview?: string;
   };
@@ -57,7 +58,11 @@ export async function getProducts(): Promise<ProductView[]> {
             .map(s => ({ label: String(s.label ?? ''), value: String(s.value ?? '') })),
           tags: asArray<string>(d.tags).map(t => String(t)),
           featured: d.featured, order: d.order,
-          image: resolveImageUrl(d.image), datasheet: resolveFileUrl(d.datasheet), overview: d.overview,
+          image: resolveImageUrl(d.coverImage || d.image),
+          gallery: asArray<ImageField>(d.images)
+            .map(img => resolveImageUrl(img, 1200))
+            .filter((url): url is string => Boolean(url)),
+          datasheet: resolveFileUrl(d.datasheet), overview: d.overview,
         },
       }));
     }
@@ -68,7 +73,11 @@ export async function getProducts(): Promise<ProductView[]> {
   return entries.map(e => ({
     id: e.id,
     source: 'markdown' as const,
-    data: { ...e.data },
+    data: {
+      ...e.data,
+      image: e.data.coverImage || e.data.image,
+      gallery: e.data.images?.length ? e.data.images : e.data.image ? [e.data.image] : [],
+    },
     body: e.body,
   }));
 }

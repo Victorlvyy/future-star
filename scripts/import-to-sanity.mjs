@@ -108,18 +108,29 @@ async function main() {
       overview: body,
       // image / datasheet 已迁移到 Sanity 资产库；重跑导入时保留现有资产，不写回占位路径。
     };
-    const existing = await client.fetch(`*[_id == $id][0]{ image, datasheet }`, { id: `product-${slug}` });
+    const existing = await client.fetch(`*[_id == $id][0]{ image, datasheet, coverImage, images }`, { id: `product-${slug}` });
     if (existing?.datasheet?.asset?._ref) {
       doc.datasheet = existing.datasheet; // 保留已上传的 PDF 资产
     }
+    if (existing?.coverImage?.asset?._ref) {
+      doc.coverImage = existing.coverImage; // 保留首页封面图
+    }
+    if (Array.isArray(existing?.images) && existing.images.length) {
+      doc.images = existing.images; // 保留详情图组（最多 6 张）
+    }
     if (existing?.image?.asset?._ref) {
-      doc.image = existing.image; // 保留已上传的 Sanity 资产
+      doc.image = existing.image; // 保留旧图片资产
+      if (!doc.coverImage) doc.coverImage = existing.image;
+      if (!doc.images) doc.images = [{ ...existing.image, _key: 'detail-image-0' }];
     } else if (fm.image) {
       try {
         const localPath = path.resolve('public', fm.image.replace(/^\//, ''));
         const buffer = await fs.readFile(localPath);
         const asset = await client.assets.upload('image', buffer, { filename: path.basename(localPath) });
-        doc.image = { _type: 'image', asset: { _type: 'reference', _ref: asset._id }, alt: fm.model || fm.title };
+        const img = { _type: 'image', asset: { _type: 'reference', _ref: asset._id }, alt: fm.model || fm.title };
+        doc.image = img;
+        if (!doc.coverImage) doc.coverImage = { ...img };
+        if (!doc.images?.length) doc.images = [{ ...img, _key: 'detail-image-0' }];
       } catch (e) {
         console.warn(`  ! ${file}: image upload failed (${e.message}), skipping image`);
       }

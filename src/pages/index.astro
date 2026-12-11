@@ -84,7 +84,7 @@ const categoryLabels: Record<string, string> = {
           <a href={`/products/${p.id}/`} class="product-card">
             <div class="product-thumb">
               <span class="product-badge">{categoryLabels[p.data.category]}</span>
-              <ProductArt category={p.data.category as any} image={p.data.image} alt={`${p.data.model} industrial PC`} />
+              <ProductArt category={p.data.category as any} image={p.data.image} alt={`${p.data.model} cover`} fit="cover" />
             </div>
             <div class="product-body">
               <span class="product-model">{p.data.model}</span>

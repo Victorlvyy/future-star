@@ -13,9 +13,9 @@
 ### 推荐方式：用 Sanity Studio 改
 
 1. 打开 https://brillcam-ipc.sanity.studio/ ，用 Google 账号登录；
-2. 里面就是产品列表，点开任意产品，像填表一样改型号、规格、摘要、图片路径；
+2. 里面就是产品列表，点开任意产品，像填表一样改型号、规格、摘要、图片；
 3. 点 **Publish** 保存；
-4. 触发网站重新构建后线上生效（目前需要重新部署一次；可配置 webhook 实现自动构建）。
+4. **网站会自动重新构建并上线**（已配置 webhook，无需手动操作，通常几分钟内生效）。
 
 > 之后你自己就能改所有产品内容，不用再找我。
 
@@ -46,25 +46,29 @@
 
 ---
 
-## 三、换产品图片（已升级：图片存在 Sanity）
+## 三、换产品图片（封面图 + 详情图分开）
 
-图片现在**存在 Sanity 资产库**，不再依赖代码仓库里的文件。
+图片存在 **Sanity 资产库**，在 Studio 里有两组字段，分别对应不同位置：
 
-**换图**：打开 https://brillcam-ipc.sanity.studio/ → 找到产品 → 点图片区域 → 删除旧图、上传新图 → 填 Alt text → **Publish**。
+| 字段 | 用在哪 | 建议图片 |
+|------|--------|----------|
+| **Cover image (首页/列表封面)** | 首页精选产品框、产品列表页卡片 | 横版，约 1200×600，长方形灰框按「封面」方式填充 |
+| **Detail images (详情图，最多 6 张)** | 产品详情页正方形灰框 | 正方形，约 800×800；1 张静态显示，2–6 张自动轮播 + 左右按钮/圆点手动切换 |
 
-- 上传后 Sanity 自动生成 CDN 地址，网站会按需提供合适尺寸，并用 WebP/AVIF 现代格式，图片更小、加载更快。
-- 支持在 Studio 里拖拽调整裁切焦点（hotspot）。
-- 本地 `public/images/products/` 里的 18 张图只是历史备份，网站已经不再读取它们，可以不管，也可以删掉。
+**怎么改**：打开 https://brillcam-ipc.sanity.studio/ → 找到产品 → 在对应字段上传/替换图片 → 填 Alt text → **Publish** → 网站自动重建上线。
 
-> 旧方式（直接替换本地同名文件）已失效——网站不再读本地文件。所有图片改动都在 Studio 里完成。
+- 封面图支持拖拽调整裁切焦点（hotspot），决定长方形框里裁哪一块。
+- 详情图按顺序轮播；少于 6 张就只轮播现有的，留空则不显示无效图片。
+- 旧的 `image` 字段已隐藏，只是历史兼容用，不用再上传。
+- 本地 `public/images/products/` 里的 18 张图只是历史备份，网站已经不再读取。
 
 ---
 
 ## 三·补、换 PDF 资料（Datasheet）
 
-PDF 和图片一样，**存在 Sanity 资产库**。目前 18 个产品里有 10 个已从原站迁移了真实 PDF，另外 8 个原站没有提供，下载按钮会自动隐藏。
+PDF 和图片一样，**存在 Sanity 资产库**。目前 18 个产品里有 11 个有真实 PDF（含你后来上传的 IBOX-601-GT-PRO），其余产品原站没有提供，下载按钮会自动隐藏。
 
-**换 PDF / 新增 PDF**：打开 https://brillcam-ipc.sanity.studio/ → 找到产品 → 在 **Datasheet (PDF)** 字段上传文件 → **Publish** → 触发重新构建即上线。
+**换 PDF / 新增 PDF**：打开 https://brillcam-ipc.sanity.studio/ → 找到产品 → 在 **Datasheet (PDF)** 字段上传文件 → **Publish** → 自动重建上线。
 
 - 留空该字段 → 该产品的"Download datasheet"按钮自动隐藏，下载中心也不会列出，不出现无效链接。
 - 上传后走 Sanity CDN，无需手动压缩或改文件名。
@@ -74,23 +78,38 @@ PDF 和图片一样，**存在 Sanity 资产库**。目前 18 个产品里有 10
 
 ## 四、新增一个产品
 
-1. 准备好产品图（正方形、600×600 左右最佳）；
-2. 打开 https://brillcam-ipc.sanity.studio/ ，新建一条 product 记录，填好型号、系列、分类、规格，并在 **Product image** 处直接上传图片、填 Alt text；
-3. 点 **Publish**，再触发一次网站重新构建即上线。
+1. 准备两张图：横版封面图（约 1200×600）和 1–6 张正方形详情图（约 800×800）；
+2. 打开 https://brillcam-ipc.sanity.studio/ ，新建一条 product 记录，填好型号、系列、分类、规格，在 **Cover image** 和 **Detail images** 分别上传；
+3. 点 **Publish**，网站自动重建上线。
 
 ---
 
-## 五、一个重要提醒：静态站的工作方式
+## 五、自动重建（已配置，无需手动操作）
 
-这个网站是**构建时生成**的：内容存在 Sanity 里，构建时把数据「烤」成静态 HTML 放到 Cloudflare CDN。所以：
+网站是**构建时生成**的：内容存在 Sanity，构建时生成静态 HTML 放到 Cloudflare CDN。
 
-- 在 Sanity 后台改了内容 → 需要**触发一次重新构建**才能在线上看到；
-- 目前尚未配置自动 webhook，需要手动触发一次重新构建；如果需要我可以帮你配；
-- 好处是线上是纯静态文件，快、安全、不会被攻破后台。
+- 已在 Sanity 项目里配置 webhook：只有 `production` 数据集里的 **product 文档**在 Publish / Unpublish / Delete 时，才会 POST 到 Cloudflare Pages 部署钩子（名称 `Cloudflare Pages auto rebuild`）。
+- 草稿阶段不会触发，不会每敲一个字就重建。
+- 因此：**在 Studio 点 Publish → 自动重建 → 几分钟后线上生效**，不需要 push 代码，也不需要手动触发。
+- 线上仍是纯静态文件，快且安全。
+
+> 排查：如果改了内容很久没生效，可在 Sanity Manage → API → Webhooks 里查看该 webhook 的投递日志；Cloudflare Pages 的部署记录里 Source 会显示 Deploy Hook。
 
 ---
 
-## 六、当前线上信息速查
+## 六、Presentation 预览版块（已开启，可随时关闭）
+
+Studio 左侧现在多了一个 **Presentation** 版块。它的作用是把线上网站嵌在 Studio 里看，点某个产品文档时能跳到对应产品页。
+
+- 开关位置：`studio/sanity.config.ts` 顶部的 `ENABLE_PRESENTATION = true`。
+- 想关掉：改成 `false`，然后运行 `cd studio && npm run deploy` 重新部署即可（Content 版块不受影响）。
+- 目前**没有**接草稿实时预览和"点网页文字直接改字段"——那需要网站前端额外改造（Cloudflare Worker 草稿模式 + visual editing 接入）。现在看到的是线上已发布的页面。
+
+> 另：Sanity 的 **Media Library** 是付费附加模块，只在 Enterprise 套餐里以 add-on 形式提供，官网没有公开单价，需要联系销售。目前项目的图片/PDF 用 Studio 原生资产字段上传，功能不受影响。
+
+---
+
+## 七、当前线上信息速查
 
 - 主域名：https://www.brillcamipc.com
 - 备用域名：https://future-star.pages.dev

@@ -39,7 +39,7 @@ const labelFor = (key: string) => categories.find(c => c.key === key)?.label ?? 
           <a href={`/products/${p.id}/`} class="product-card" data-category={p.data.category}>
             <div class="product-thumb">
               <span class="product-badge">{labelFor(p.data.category)}</span>
-              <ProductArt category={p.data.category as any} image={p.data.image} alt={`${p.data.model} industrial PC`} />
+              <ProductArt category={p.data.category as any} image={p.data.image} alt={`${p.data.model} cover`} fit="cover" />
             </div>
             <div class="product-body">
               <span class="product-model">{p.data.model}</span>

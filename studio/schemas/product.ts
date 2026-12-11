@@ -41,18 +41,39 @@ export const product = defineType({
     defineField({ name: 'overview', title: 'Overview (Markdown)', type: 'text', rows: 6 }),
     defineField({
       name: 'image',
-      title: 'Product image',
+      title: 'Legacy image (已停用，勿再上传)',
+      type: 'image',
+      options: { hotspot: true },
+      hidden: true,
+      description: '历史字段，仅用于兼容旧数据。请改用下面的 Cover image 和 Detail images。',
+    }),
+    defineField({
+      name: 'coverImage',
+      title: 'Cover image (首页/列表封面)',
       type: 'image',
       options: { hotspot: true },
       fields: [
+        defineField({ name: 'alt', title: 'Alt text', type: 'string' }),
+      ],
+      description: '用于首页和产品列表的长方形灰框。建议横版图片（约 1200×600），可拖动焦点决定裁剪位置。',
+    }),
+    defineField({
+      name: 'images',
+      title: 'Detail images (详情图，最多 6 张)',
+      type: 'array',
+      validation: r => r.max(6),
+      of: [
         defineField({
-          name: 'alt',
-          title: 'Alt text',
-          type: 'string',
-          description: 'Short description for accessibility and SEO',
+          name: 'detailImage',
+          title: 'Image',
+          type: 'image',
+          options: { hotspot: true },
+          fields: [
+            defineField({ name: 'alt', title: 'Alt text', type: 'string' }),
+          ],
         }),
       ],
-      description: 'Upload the product photo directly here. The site will automatically serve an optimized size and format.',
+      description: '产品详情页正方形灰框里轮播的图片。建议正方形（约 800×800）。1 张则静态显示，2-6 张自动+手动轮播。',
     }),
     defineField({
       name: 'datasheet',

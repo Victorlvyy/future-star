@@ -5,8 +5,9 @@ interface Props {
   size?: 'card' | 'large';
   image?: string; // 真实产品图路径；有则显示照片，无则回退到 SVG 示意图
   alt?: string;
+  fit?: 'contain' | 'cover'; // 卡片封面用 cover，详情页用 contain
 }
-const { category, size = 'card', image, alt = 'Product image' } = Astro.props;
+const { category, size = 'card', image, alt = 'Product image', fit = 'contain' } = Astro.props;
 const stroke = '#48627e';
 const accent = '#e8722c';
 const light = '#dbe6f0';
@@ -14,7 +15,7 @@ const light = '#dbe6f0';
 
 <div class="art art-{category}">
   {image ? (
-    <img src={image} alt={alt} loading="lazy" decoding="async" class="product-photo" />
+    <img src={image} alt={alt} loading="lazy" decoding="async" class:list={['product-photo', fit === 'cover' && 'is-cover']} />
   ) : (
     <>
   {category === 'embedded' && (
@@ -83,5 +84,9 @@ const light = '#dbe6f0';
   .art .product-photo {
     display: block; max-width: 100%; max-height: 100%;
     width: auto; height: auto; object-fit: contain;
+  }
+  .art .product-photo.is-cover {
+    width: 100%; height: 100%; max-width: 100%; max-height: 100%;
+    object-fit: cover; object-position: center; border-radius: 8px;
   }
 </style>
