@@ -2,16 +2,77 @@ import React, { useRef, useState } from 'react';
 import { useClient, set } from 'sanity';
 
 const MAX_IMAGES = 6;
+const PROJECT_ID = '58mat7ul';
+const DATASET = 'production';
 
 function makeKey(): string {
   return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 }
 
+// Turn an asset ref like image-<hash>-2000x2000-png into a small CDN thumbnail URL.
+function thumbUrl(ref?: string): string | null {
+  if (!ref || ref.indexOf('image-') !== 0) return null;
+  const rest = ref.slice('image-'.length);
+  return `https://cdn.sanity.io/images/${PROJECT_ID}/${DATASET}/${rest}?w=200&h=200&fit=crop&auto=format`;
+}
+
+const cardStyle: React.CSSProperties = {
+  display: 'flex',
+  gap: 12,
+  alignItems: 'flex-start',
+  padding: 10,
+  marginBottom: 8,
+  border: '1px solid #d9dde4',
+  borderRadius: 8,
+  background: '#ffffff',
+};
+
+const thumbBoxStyle: React.CSSProperties = {
+  width: 88,
+  height: 88,
+  flex: '0 0 88px',
+  borderRadius: 6,
+  background: '#f2f4f7',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  overflow: 'hidden',
+  fontSize: 11,
+  color: '#899',
+};
+
+const thumbImgStyle: React.CSSProperties = {
+  width: '100%',
+  height: '100%',
+  objectFit: 'cover',
+  display: 'block',
+};
+
+const inputStyle: React.CSSProperties = {
+  width: '100%',
+  boxSizing: 'border-box',
+  padding: '7px 9px',
+  border: '1px solid #c8ced8',
+  borderRadius: 5,
+  fontSize: 13,
+  fontFamily: 'inherit',
+};
+
+const miniBtn: React.CSSProperties = {
+  cursor: 'pointer',
+  padding: '3px 9px',
+  border: '1px solid #c8ced8',
+  borderRadius: 5,
+  background: '#f7f9fc',
+  fontSize: 12,
+  color: '#334',
+};
+
 /**
- * 自定义详情图输入控件：
- * - 顶部一个「一次上传多张」按钮（原生 file input 支持 multiple）
- * - 选中的图片逐张上传到 Sanity 资产库，再一次性写入数组
- * - 下方用 renderDefault 保留 Sanity 原生的排序、删除、hotspot、Alt text 编辑
+ * 自定义详情图输入控件（完全自渲染，不依赖 Sanity 原生折叠列表）：
+ * - 顶部「一次上传多张」按钮，选中多张后逐张上传并加入数组
+ * - 每张图下方直接显示 Alt text 输入框，无需点开图片
+ * - 支持上移/下移排序与删除，顺序即轮播顺序
  */
 export function MultiImageInput(props: any) {
   const client = useClient({ apiVersion: '2024-01-01' });
@@ -19,9 +80,32 @@ export function MultiImageInput(props: any) {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
 
-  const current = Array.isArray(props.value) ? props.value : [];
+  const current: any[] = Array.isArray(props.value) ? props.value : [];
   const remaining = Math.max(0, MAX_IMAGES - current.length);
   const disabled = busy || remaining === 0;
+
+  function commit(items: any[]) {
+    props.onChange(set(items, []));
+  }
+
+  function patchItem(key: string, change: any) {
+    commit(current.map((it) => (it._key === key ? { ...it, ...change } : it)));
+  }
+
+  function removeItem(key: string) {
+    commit(current.filter((it) => it._key !== key));
+  }
+
+  function move(key: string, dir: number) {
+    const i = current.findIndex((it) => it._key === key);
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= current.length) return;
+    const next = current.slice();
+    const tmp = next[i];
+    next[i] = next[j];
+    next[j] = tmp;
+    commit(next);
+  }
 
   async function onPick(e: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files || []) as File[];
@@ -38,16 +122,15 @@ export function MultiImageInput(props: any) {
           _type: 'image',
           _key: makeKey(),
           asset: { _type: 'reference', _ref: asset._id },
+          alt: '',
         });
       }
-      if (items.length) {
-        props.onChange(set([...current, ...items], []));
-      }
-      if (files.length > picked.length) {
-        setNotice(`已添加 ${picked.length} 张；最多 ${MAX_IMAGES} 张，其余未添加。`);
-      } else {
-        setNotice(`已添加 ${picked.length} 张。`);
-      }
+      if (items.length) commit([...current, ...items]);
+      setNotice(
+        files.length > picked.length
+          ? `已添加 ${picked.length} 张；最多 ${MAX_IMAGES} 张，其余未添加。`
+          : `已添加 ${picked.length} 张。`
+      );
     } catch (err: any) {
       setNotice('上传失败：' + (err?.message || '请重试'));
     } finally {
@@ -56,11 +139,10 @@ export function MultiImageInput(props: any) {
     }
   }
 
-  return React.createElement(
-    'div',
-    { style: { marginBottom: 16 } },
+  const children: React.ReactNode[] = [
     React.createElement('input', {
       ref: fileRef,
+      key: 'file',
       type: 'file',
       accept: 'image/*',
       multiple: true,
@@ -70,6 +152,7 @@ export function MultiImageInput(props: any) {
     React.createElement(
       'button',
       {
+        key: 'btn',
         type: 'button',
         onClick: () => fileRef.current && fileRef.current.click(),
         disabled,
@@ -87,22 +170,90 @@ export function MultiImageInput(props: any) {
       busy
         ? '上传中，请稍候…'
         : remaining === 0
-          ? '已达到 6 张上限'
+          ? `已达到 ${MAX_IMAGES} 张上限`
           : `一次上传多张图片（还可加 ${remaining} 张）`
     ),
-    notice
-      ? React.createElement(
-          'div',
-          {
-            style: {
-              marginTop: 8,
-              fontSize: 13,
-              color: notice.indexOf('失败') >= 0 ? '#c62828' : '#2e7d32',
-            },
+  ];
+
+  if (notice) {
+    children.push(
+      React.createElement(
+        'div',
+        {
+          key: 'notice',
+          style: {
+            marginTop: 8,
+            fontSize: 13,
+            color: notice.indexOf('失败') >= 0 ? '#c62828' : '#2e7d32',
           },
-          notice
+        },
+        notice
+      )
+    );
+  }
+
+  current.forEach((item, idx) => {
+    const url = thumbUrl(item?.asset?._ref);
+    children.push(
+      React.createElement(
+        'div',
+        { key: item._key || idx, style: cardStyle },
+        React.createElement(
+          'div',
+          { style: thumbBoxStyle },
+          url
+            ? React.createElement('img', { src: url, alt: '', style: thumbImgStyle })
+            : React.createElement('span', null, '无预览')
+        ),
+        React.createElement(
+          'div',
+          { style: { flex: 1, minWidth: 0 } },
+          React.createElement(
+            'div',
+            { style: { fontSize: 12, color: '#667', marginBottom: 5 } },
+            `图片 ${idx + 1} / ${current.length}`
+          ),
+          React.createElement('input', {
+            type: 'text',
+            value: typeof item.alt === 'string' ? item.alt : '',
+            placeholder: 'Alt text（图片说明，选填）',
+            onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
+              patchItem(item._key, { alt: e.target.value }),
+            style: inputStyle,
+          }),
+          React.createElement(
+            'div',
+            { style: { marginTop: 7, display: 'flex', gap: 6 } },
+            React.createElement(
+              'button',
+              { type: 'button', disabled: idx === 0, onClick: () => move(item._key, -1), style: miniBtn },
+              '↑ 上移'
+            ),
+            React.createElement(
+              'button',
+              { type: 'button', disabled: idx === current.length - 1, onClick: () => move(item._key, 1), style: miniBtn },
+              '↓ 下移'
+            ),
+            React.createElement(
+              'button',
+              { type: 'button', onClick: () => removeItem(item._key), style: { ...miniBtn, marginLeft: 'auto', color: '#c62828' } },
+              '删除'
+            )
+          )
         )
-      : null,
-    React.createElement('div', { style: { marginTop: 12 } }, props.renderDefault(props))
-  );
+      )
+    );
+  });
+
+  if (!current.length) {
+    children.push(
+      React.createElement(
+        'div',
+        { key: 'empty', style: { marginTop: 10, fontSize: 13, color: '#778', fontStyle: 'italic' } },
+        '还没有详情图。点上方按钮一次上传多张，最多 6 张。'
+      )
+    );
+  }
+
+  return React.createElement('div', { style: { marginBottom: 12 } }, ...children);
 }

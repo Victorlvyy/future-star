@@ -52,7 +52,7 @@ export const product = defineType({
       name: 'coverImage',
       title: 'Cover image (首页/列表封面)',
       type: 'image',
-      options: { hotspot: true, collapsible: false },
+      options: { hotspot: true, collapsible: true, collapsed: false },
       fields: [
         defineField({ name: 'alt', title: 'Alt text', type: 'string' }),
       ],
