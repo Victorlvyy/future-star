@@ -129,19 +129,29 @@ const hasMenu = cats.length > 0 || featured.length > 0;
   const dropdown = document.querySelector('.nav-dropdown');
   if (dropdown) {
     const trigger = dropdown.querySelector('a');
+    const menu = dropdown.querySelector('.mega-menu');
+    const desktop = () => window.matchMedia('(min-width: 901px)').matches;
+    let closeTimer: ReturnType<typeof setTimeout> | undefined;
+    const open = () => {
+      clearTimeout(closeTimer);
+      dropdown.classList.add('open');
+      trigger?.setAttribute('aria-expanded', 'true');
+    };
     const close = () => {
       dropdown.classList.remove('open');
       trigger?.setAttribute('aria-expanded', 'false');
     };
-    dropdown.addEventListener('mouseenter', () => {
-      if (window.matchMedia('(min-width: 901px)').matches) {
-        dropdown.classList.add('open');
-        trigger?.setAttribute('aria-expanded', 'true');
-      }
-    });
-    dropdown.addEventListener('mouseleave', close);
+    // 菜单现与内容齐平、比触发器宽，鼠标斜移会经过中间空隙，延迟关闭避免误触发
+    const scheduleClose = () => {
+      clearTimeout(closeTimer);
+      closeTimer = setTimeout(close, 180);
+    };
+    dropdown.addEventListener('mouseenter', () => { if (desktop()) open(); });
+    dropdown.addEventListener('mouseleave', scheduleClose);
+    menu?.addEventListener('mouseenter', () => { clearTimeout(closeTimer); if (desktop()) open(); });
+    menu?.addEventListener('mouseleave', scheduleClose);
     trigger?.addEventListener('click', (e) => {
-      if (window.matchMedia('(max-width: 900px)').matches) {
+      if (!desktop()) {
         e.preventDefault();
         const willOpen = !dropdown.classList.contains('open');
         dropdown.classList.toggle('open', willOpen);
