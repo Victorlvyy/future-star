@@ -1,5 +1,5 @@
 import { getCollection } from 'astro:content';
-import { getProductsFromSanity, isSanityEnabled, resolveImageUrl, type ProductDoc } from './sanity';
+import { getProductsFromSanity, isSanityEnabled, resolveImageUrl, resolveFileUrl, type ProductDoc } from './sanity';
 
 /**
  * 统一内容层：页面只调用这里，不关心内容来自 Markdown 还是 Sanity。
@@ -57,7 +57,7 @@ export async function getProducts(): Promise<ProductView[]> {
             .map(s => ({ label: String(s.label ?? ''), value: String(s.value ?? '') })),
           tags: asArray<string>(d.tags).map(t => String(t)),
           featured: d.featured, order: d.order,
-          image: resolveImageUrl(d.image), datasheet: d.datasheet, overview: d.overview,
+          image: resolveImageUrl(d.image), datasheet: resolveFileUrl(d.datasheet), overview: d.overview,
         },
       }));
     }

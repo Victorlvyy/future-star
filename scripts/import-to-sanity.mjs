@@ -106,11 +106,12 @@ async function main() {
       featured: Boolean(fm.featured),
       order: fm.order || 50,
       overview: body,
-      // 图片已迁移到 Sanity 资产库；重跑导入时不要覆盖成旧路径字符串。
-      // 若文档尚无 image 资产，这里会尝试上传本地图；否则保留现有资产引用。
-      datasheet: fm.datasheet || undefined,
+      // image / datasheet 已迁移到 Sanity 资产库；重跑导入时保留现有资产，不写回占位路径。
     };
-    const existing = await client.fetch(`*[_id == $id][0]{ image }`, { id: `product-${slug}` });
+    const existing = await client.fetch(`*[_id == $id][0]{ image, datasheet }`, { id: `product-${slug}` });
+    if (existing?.datasheet?.asset?._ref) {
+      doc.datasheet = existing.datasheet; // 保留已上传的 PDF 资产
+    }
     if (existing?.image?.asset?._ref) {
       doc.image = existing.image; // 保留已上传的 Sanity 资产
     } else if (fm.image) {

@@ -54,7 +54,12 @@ export const product = defineType({
       ],
       description: 'Upload the product photo directly here. The site will automatically serve an optimized size and format.',
     }),
-    defineField({ name: 'datasheet', title: 'Datasheet URL', type: 'string' }),
+    defineField({
+      name: 'datasheet',
+      title: 'Datasheet (PDF)',
+      type: 'file',
+      description: 'Upload the product datasheet PDF. Leave empty if none is available — the download button will be hidden automatically.',
+    }),
   ],
   preview: {
     select: { title: 'name', subtitle: 'model' },

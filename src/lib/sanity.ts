@@ -48,6 +48,31 @@ export function resolveImageUrl(image: ImageField, width = 1200): string | undef
   }
 }
 
+/** Sanity file 资产引用（datasheet PDF 上传后生成的形状） */
+export interface SanityFileRef {
+  _type: 'file';
+  asset?: { _ref?: string; _type?: string };
+}
+
+/** datasheet 字段可能是旧路径字符串，也可能是新的 file 资产对象 */
+export type FileField = string | SanityFileRef | null | undefined;
+
+/**
+ * 把 Sanity 的 datasheet 字段解析成可下载的 URL。
+ * - 新格式（Sanity file 资产）：拼出 cdn.sanity.io/files/... URL
+ * - 旧格式（/downloads/xxx.pdf）：原样返回，兼容迁移期
+ */
+export function resolveFileUrl(file: FileField): string | undefined {
+  if (!file) return undefined;
+  if (typeof file === 'string') return file || undefined;
+  const ref = file.asset?._ref;
+  if (!ref || !projectId) return undefined;
+  // asset._ref 形如 file-abc123-pdf，转成 abc123.pdf
+  const m = ref.match(/^file-(.+)-([a-z0-9]+)$/);
+  if (!m) return undefined;
+  return `https://cdn.sanity.io/files/${projectId}/${dataset}/${m[1]}.${m[2]}`;
+}
+
 export interface ProductDoc {
   id: string;
   name: string;
@@ -62,7 +87,7 @@ export interface ProductDoc {
   order: number;
   overview: string;
   image?: ImageField;
-  datasheet?: string;
+  datasheet?: FileField;
 }
 
 // GROQ 同时取 image 字段整体（可能是字符串或资产对象）；URL 解析交给 resolveImageUrl

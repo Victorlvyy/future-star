@@ -60,6 +60,18 @@
 
 ---
 
+## 三·补、换 PDF 资料（Datasheet）
+
+PDF 和图片一样，**存在 Sanity 资产库**。目前 18 个产品里有 10 个已从原站迁移了真实 PDF，另外 8 个原站没有提供，下载按钮会自动隐藏。
+
+**换 PDF / 新增 PDF**：打开 https://brillcam-ipc.sanity.studio/ → 找到产品 → 在 **Datasheet (PDF)** 字段上传文件 → **Publish** → 触发重新构建即上线。
+
+- 留空该字段 → 该产品的"Download datasheet"按钮自动隐藏，下载中心也不会列出，不出现无效链接。
+- 上传后走 Sanity CDN，无需手动压缩或改文件名。
+- 迁移脚本 `node scripts/migrate-pdfs-to-sanity.mjs`（`--dry` 预览）可从原站重新抓取 10 个 PDF；已迁移的会跳过，幂等安全。
+
+---
+
 ## 四、新增一个产品
 
 1. 准备好产品图（正方形、600×600 左右最佳）；
