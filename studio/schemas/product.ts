@@ -39,10 +39,24 @@ export const product = defineType({
     defineField({ name: 'featured', title: 'Featured on homepage', type: 'boolean', initialValue: false }),
     defineField({ name: 'order', title: 'Sort order', type: 'number', initialValue: 50 }),
     defineField({ name: 'overview', title: 'Overview (Markdown)', type: 'text', rows: 6 }),
-    defineField({ name: 'image', title: 'Product image path', type: 'string', description: 'e.g. /images/products/ibox-601-gt-pro.png (file in public/images/products)' }),
+    defineField({
+      name: 'image',
+      title: 'Product image',
+      type: 'image',
+      options: { hotspot: true },
+      fields: [
+        defineField({
+          name: 'alt',
+          title: 'Alt text',
+          type: 'string',
+          description: 'Short description for accessibility and SEO',
+        }),
+      ],
+      description: 'Upload the product photo directly here. The site will automatically serve an optimized size and format.',
+    }),
     defineField({ name: 'datasheet', title: 'Datasheet URL', type: 'string' }),
   ],
   preview: {
-    select: { title: 'name', subtitle: 'model', media: undefined },
+    select: { title: 'name', subtitle: 'model' },
   },
 });

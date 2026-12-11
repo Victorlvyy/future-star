@@ -6,3 +6,5 @@ dist/
 _probe.json
 _p1.json
 scripts/_handwritten_samples/
+studio/dist2/
+studio/.sanity/

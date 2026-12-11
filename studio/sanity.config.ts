@@ -2,13 +2,14 @@ import { defineConfig } from 'sanity';
 import { structureTool } from 'sanity/structure';
 import { schemaTypes } from './schemas';
 
-// 从环境变量读取项目信息。本地开发时放在项目根目录的 .env 文件里。
-const projectId = import.meta.env.SANITY_PROJECT_ID || 'your-project-id';
-const dataset = import.meta.env.SANITY_DATASET || 'production';
+// Sanity 项目信息。Project ID / Dataset 是公开值，直接写死即可；
+// 部署用的 API Token 只通过环境变量 SANITY_AUTH_TOKEN 提供，不写进代码。
+const projectId = '58mat7ul';
+const dataset = 'production';
 
 export default defineConfig({
-  name: 'tp-ipc-studio',
-  title: 'TP-IPC content',
+  name: 'brillcam-studio',
+  title: 'BrillCam IPC 内容管理',
   projectId,
   dataset,
   plugins: [structureTool()],

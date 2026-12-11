@@ -1,6 +1,6 @@
 # 接入 Sanity Headless CMS（让非技术人员可视化编辑）
 
-本项目已经把内容层抽象好了：**配了 Sanity 就用 Sanity 后台的数据，没配就用 Markdown 文件**。当前没配，所以你看到的是 Markdown 内容。按下面步骤操作即可切换到可视化后台。
+本项目已经把内容层抽象好了：**配了 Sanity 就用 Sanity 后台的数据，没配就用 Markdown 文件**。当前线上已启用 Sanity（18 个产品），可视化后台也已部署：https://brillcam-ipc.sanity.studio/ 。下面的步骤保留作为从零配置的参考。
 
 ---
 
@@ -25,9 +25,18 @@ SANITY_DATASET=production
 
 ---
 
-## 第 3 步：初始化可视化编辑后台（Studio）
+## 第 3 步：可视化编辑后台（Studio）— 已部署
 
-Sanity Studio 是独立的 React 应用。在这个项目里，我们已经准备好了 schema（`studio/schemas/product.ts`）。有两种方式启动 Studio：
+Sanity Studio 已部署在 https://brillcam-ipc.sanity.studio/ ，用你的 Google 账号登录即可编辑产品。本地源码在 `studio/`，schema 在 `studio/schemas/product.ts`。如需重新部署或本地调试：
+
+```bash
+cd studio
+npm install
+npm run dev       # 本地开发
+npm run deploy    # 重新部署到 Sanity 托管
+```
+
+下面两种方式从零创建 Studio，仅作参考：
 
 ### 方式 A：用 Sanity CLI 快速创建独立 Studio（推荐，最省事）
 

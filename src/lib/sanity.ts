@@ -1,4 +1,5 @@
 import { createClient } from '@sanity/client';
+import imageUrlBuilder from '@sanity/image-url';
 
 /**
  * Sanity 客户端。
@@ -15,6 +16,38 @@ export const sanityClient = isSanityEnabled
   ? createClient({ projectId, dataset, apiVersion, useCdn: true })
   : null;
 
+/** Sanity image 资产引用（Studio 上传后生成的形状） */
+export interface SanityImageRef {
+  _type: 'image';
+  asset?: { _ref?: string; _type?: string };
+  alt?: string;
+  crop?: unknown;
+  hotspot?: unknown;
+}
+
+/** 图片字段在 Sanity 里可能是旧的本地路径字符串，也可能是新的 image 资产对象 */
+export type ImageField = string | SanityImageRef | null | undefined;
+
+const imageBuilder = isSanityEnabled ? imageUrlBuilder({ projectId, dataset }) : null;
+
+/**
+ * 把 Sanity 的 image 字段解析成可直接放进 <img src> 的 URL。
+ * - 新格式（Sanity 资产）：生成带 auto=format 的 CDN URL，自动 WebP/AVIF + 指定宽度
+ * - 旧格式（/images/products/xxx.png）：原样返回，兼容迁移期
+ */
+export function resolveImageUrl(image: ImageField, width = 1200): string | undefined {
+  if (!image) return undefined;
+  if (typeof image === 'string') return image || undefined;
+  const ref = image.asset?._ref;
+  if (!ref) return undefined;
+  if (!imageBuilder) return undefined;
+  try {
+    return imageBuilder.image(image).auto('format').width(width).url();
+  } catch {
+    return undefined;
+  }
+}
+
 export interface ProductDoc {
   id: string;
   name: string;
@@ -28,11 +61,11 @@ export interface ProductDoc {
   featured: boolean;
   order: number;
   overview: string;
-  image?: string;
+  image?: ImageField;
   datasheet?: string;
 }
 
-// GROQ 查询：把 Sanity 文档映射成页面需要的扁平结构
+// GROQ 同时取 image 字段整体（可能是字符串或资产对象）；URL 解析交给 resolveImageUrl
 const PRODUCTS_QUERY = `*[_type == "product"] | order(order asc) {
   "id": coalesce(slug.current, string::split(_id, "-")[1]),
   name, model, category, series, summary,

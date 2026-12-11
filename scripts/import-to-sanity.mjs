@@ -106,9 +106,23 @@ async function main() {
       featured: Boolean(fm.featured),
       order: fm.order || 50,
       overview: body,
-      image: fm.image || undefined,
+      // 图片已迁移到 Sanity 资产库；重跑导入时不要覆盖成旧路径字符串。
+      // 若文档尚无 image 资产，这里会尝试上传本地图；否则保留现有资产引用。
       datasheet: fm.datasheet || undefined,
     };
+    const existing = await client.fetch(`*[_id == $id][0]{ image }`, { id: `product-${slug}` });
+    if (existing?.image?.asset?._ref) {
+      doc.image = existing.image; // 保留已上传的 Sanity 资产
+    } else if (fm.image) {
+      try {
+        const localPath = path.resolve('public', fm.image.replace(/^\//, ''));
+        const buffer = await fs.readFile(localPath);
+        const asset = await client.assets.upload('image', buffer, { filename: path.basename(localPath) });
+        doc.image = { _type: 'image', asset: { _type: 'reference', _ref: asset._id }, alt: fm.model || fm.title };
+      } catch (e) {
+        console.warn(`  ! ${file}: image upload failed (${e.message}), skipping image`);
+      }
+    }
     try {
       // 用 slug 作为 _id，保证重复导入时更新而非重复创建
       await client.createOrReplace({ _id: `product-${slug}`, ...doc });

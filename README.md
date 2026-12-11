@@ -3,6 +3,7 @@
 > **已上线**：https://www.brillcamipc.com （主域名；根域 `brillcamipc.com` 301 跳转到此）
 > 备用地址：https://future-star.pages.dev （Cloudflare Pages，连接本仓库 `main` 分支自动部署）
 > 线上数据来源：**Sanity CMS**（Project ID `58mat7ul`，18 个产品）。构建环境变量在 Cloudflare Pages 项目设置里配置。
+> **Sanity Studio 后台**：https://brillcam-ipc.sanity.studio/ （用 Google 账号登录，直接编辑产品内容）
 > 域名 NS 已从阿里云迁到 Cloudflare；SSL 由 Cloudflare Pages 自动签发（Google Trust Services）。
 > **询盘表单**：真实发信已启用（FormSubmit 服务），收件邮箱 `victor.yuanping@qq.com`。首次使用需去该邮箱点一次激活链接（见下方"询盘表单"说明）。
 
@@ -69,14 +70,15 @@ src/
 2. 在 Cloudflare Pages 或 Vercel 导入仓库，构建命令填 `npm run build`，输出目录 `dist`。
 3. 绑定你的新域名（DNS 加一条 CNAME），自动获得 HTTPS 和全球 CDN。
 
-## 产品图片
+## 产品图片（已迁移到 Sanity 资产库）
 
-产品图是**从原站真实产品图迁移来的本地文件**，位于 `public/images/products/`（18 张 PNG，共 2.5MB），随构建部署到 Cloudflare CDN。
+产品图现在**存在 Sanity 资产库**（18 张），`image` 字段是 Sanity image 资产引用。数据层 `resolveImageUrl()` 会生成 `cdn.sanity.io` URL，带 `auto=format` 自动 WebP/AVIF，按需缩放。
 
-- 每个产品的 Markdown/Sanity 数据里有 `image` 字段指向图片路径（如 `/images/products/ibox-601-gt-pro.png`）。
-- 组件 `ProductArt.astro`：有 `image` 显示真实照片，没有则回退到按分类画的 SVG 示意图。
-- **重新抓取图片**：`node scripts/download-images.mjs`（按文件名 slug 匹配原站 API 产品，下载 600×600 缩略图并写回 image 字段）；`--dry` 先预览匹配。
-- 想换某张图：直接替换 `public/images/products/` 下对应文件，或改该产品数据里的 `image` 路径；在 Sanity 后台改的话改 image 字段后重新构建。
+- **日常换图/上传**：直接在 Sanity Studio（https://brillcam-ipc.sanity.studio/ ）的产品记录里上传，支持裁切焦点和 Alt text，无需碰代码或 Git。
+- 组件 `ProductArt.astro`：有图显示真实照片，没有则回退到按分类画的 SVG 示意图。
+- 兼容：`resolveImageUrl()` 同时认得旧的本地路径字符串（`/images/products/xxx.png`）和新的资产对象，迁移期不会白屏。
+- 迁移脚本 `scripts/migrate-images-to-sanity.mjs`：把 `public/images/products/` 的图一次性上传到 Sanity 并回写引用（已完成，幂等可重跑，`--dry` 预览）。
+- 本地 `public/images/products/` 仅为历史备份，网站已不读取；`scripts/download-images.mjs` 为旧的从原站抓取脚本，日常不需要用。
 
 ## 询盘表单发信
 
