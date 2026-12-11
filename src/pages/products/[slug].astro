@@ -22,7 +22,7 @@ const labelFor: Record<string, string> = {
 
 <BaseLayout title={`${product.data.model} | TP-IPC`} description={product.data.summary}>
   <section class="section detail" style="padding-bottom:40px">
-    <div class="wrap">
+    <div class="wrap detail-wrap">
       <div class="breadcrumb">
         <a href="/">Home</a> / <a href="/products/">Products</a> / {product.data.series} / <strong>{product.data.model}</strong>
       </div>
@@ -60,7 +60,7 @@ const labelFor: Record<string, string> = {
 
   {product.data.specs.length > 0 && (
     <section class="section specs-section">
-      <div class="wrap" style="max-width:980px">
+      <div class="wrap detail-wrap">
         <span class="eyebrow">Technical data</span>
         <h2 style="font-size:26px;margin-bottom:8px">Specifications</h2>
         <p style="color:var(--ink-soft);font-size:14px;margin-bottom:26px">
@@ -78,12 +78,14 @@ const labelFor: Record<string, string> = {
   )}
 
   <section class="section section-soft prose">
-    <div class="wrap" style="max-width:820px">
-      {product.source === 'sanity' ? (
-        <div set:html={(product.data.overview || '').replace(/\n\n/g, '</p><p>').replace(/\n/g, '<br/>')} />
-      ) : (
-        <MarkdownBody slug={slug} />
-      )}
+    <div class="wrap detail-wrap">
+      <div class="prose-measure">
+        {product.source === 'sanity' ? (
+          <div set:html={(product.data.overview || '').replace(/\n\n/g, '</p><p>').replace(/\n/g, '<br/>')} />
+        ) : (
+          <MarkdownBody slug={slug} />
+        )}
+      </div>
     </div>
   </section>
 

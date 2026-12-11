@@ -152,6 +152,9 @@ ul { margin: 0 0 1em; padding-left: 1.2em; }
 .count-note { color: var(--ink-mute); font-size: 13px; margin-bottom: 20px; }
 
 /* ============ 产品详情 ============ */
+/* 三个版块共用同一外边界，保证左右边缘对齐；正文单独限宽以维持阅读舒适度 */
+.wrap.detail-wrap { max-width: 980px; }
+.prose-measure { max-width: 640px; }
 .breadcrumb { font-size: 12.5px; color: var(--ink-mute); margin-bottom: 22px; }
 .breadcrumb a:hover { color: var(--accent); }
 .detail-grid { display: grid; grid-template-columns: .95fr 1.05fr; gap: 48px; align-items: start; }
