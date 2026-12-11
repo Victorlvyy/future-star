@@ -89,10 +89,18 @@ export interface CpuDoc {
   socket?: string;
 }
 
-/** 多列规格表：columns 控表头与列宽（px），rows.cells 与 columns 一一对应 */
+/**
+ * 多列规格表：columns 控表头与列宽（px），rows.cells 与 columns 一一对应。
+ * headerMode:
+ *   'merged'  = 整行表头合并为一个可自定义标题（默认，如 Specification），新增列都在这个标题下
+ *   'columns' = 每列各自显示可编辑的表头标题（旧行为）
+ *   'none'    = 不显示表头行
+ */
 export interface SpecTable {
   columns: { title: string; width?: number }[];
   rows: { cells: string[] }[];
+  headerMode?: 'merged' | 'columns' | 'none';
+  mergedTitle?: string;
 }
 
 export interface ProductDoc {
@@ -132,6 +140,51 @@ export async function getProductsFromSanity(): Promise<ProductDoc[] | null> {
     return await sanityClient.fetch(PRODUCTS_QUERY);
   } catch (err) {
     console.warn('[sanity] fetch failed, falling back to Markdown:', err);
+    return null;
+  }
+}
+
+/** 站点设置文档（页眉 / 页尾），字段均可为空，由 content.ts 合并默认值 */
+export interface SiteSettingsDoc {
+  showTopbar?: boolean;
+  tagline?: string;
+  topEmail?: string;
+  topPhone?: string;
+  brandFirst?: string;
+  brandAccent?: string;
+  navCtaLabel?: string;
+  showLanguageSwitcher?: boolean;
+  navLinks?: { label?: string; href?: string }[];
+  footerDescription?: string;
+  footerProductsTitle?: string;
+  footerProductsLinks?: { label?: string; href?: string }[];
+  footerResourcesTitle?: string;
+  footerResourcesLinks?: { label?: string; href?: string }[];
+  footerContactTitle?: string;
+  footerAddress?: string;
+  footerEmail?: string;
+  footerPhone?: string;
+  footerImText?: string;
+  footerCompany?: string;
+  footerRights?: string;
+  showBuiltWith?: boolean;
+}
+
+const SITE_SETTINGS_QUERY = `*[_type == "siteSettings" && _id == "siteSettings"][0]{
+  showTopbar, tagline, topEmail, topPhone, brandFirst, brandAccent, navCtaLabel,
+  showLanguageSwitcher, navLinks[]{label, href},
+  footerDescription, footerProductsTitle, footerProductsLinks[]{label, href},
+  footerResourcesTitle, footerResourcesLinks[]{label, href},
+  footerContactTitle, footerAddress, footerEmail, footerPhone, footerImText,
+  footerCompany, footerRights, showBuiltWith
+}`;
+
+export async function getSiteSettingsFromSanity(): Promise<SiteSettingsDoc | null> {
+  if (!sanityClient) return null;
+  try {
+    return await sanityClient.fetch(SITE_SETTINGS_QUERY);
+  } catch (err) {
+    console.warn('[sanity] site settings fetch failed, using defaults:', err);
     return null;
   }
 }

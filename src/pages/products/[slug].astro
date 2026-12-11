@@ -78,13 +78,19 @@ const labelFor: Record<string, string> = {
                 <col style={c.width ? `width:${Number(c.width)}px;min-width:${Number(c.width)}px` : undefined} />
               ))}
             </colgroup>
-            <thead>
-              <tr>
-                {specTable.columns.map((c: any, i: number) => (
-                  <th class={i === 0 ? 'spec-rowhead' : undefined}>{c.title || (i === 0 ? 'Specification' : '')}</th>
-                ))}
-              </tr>
-            </thead>
+            {(specTable.headerMode || 'merged') !== 'none' && (
+              <thead>
+                {(specTable.headerMode || 'merged') === 'merged' ? (
+                  <tr><th class="spec-merged-head" colspan={specTable.columns.length}>{specTable.mergedTitle || 'Specification'}</th></tr>
+                ) : (
+                  <tr>
+                    {specTable.columns.map((c: any, i: number) => (
+                      <th class={i === 0 ? 'spec-rowhead' : undefined}>{c.title || (i === 0 ? 'Specification' : '')}</th>
+                    ))}
+                  </tr>
+                )}
+              </thead>
+            )}
             <tbody>
               {specTable.rows.map((r: any) => (
                 <tr>
@@ -102,7 +108,7 @@ const labelFor: Record<string, string> = {
     </section>
   )}
 
-  {(ov.overview.length > 0 || ov.overviewBullets.length > 0 || ov.applications.length > 0 || ov.applicationsText.length > 0 || ov.sections.length > 0) && (
+  {(ov.overview.length > 0 || ov.overviewBullets.length > 0 || ov.sections.length > 0) && (
     <section class="section section-soft prose prose-full detail-sub">
       <div class="wrap detail-wrap">
         {ov.overview.length > 0 && (
@@ -115,27 +121,6 @@ const labelFor: Record<string, string> = {
               <ul class="feature-list ov-bullets">
                 {ov.overviewBullets.map((b: string) => <li>{b}</li>)}
               </ul>
-            )}
-          </div>
-        )}
-
-        {(ov.applications.length > 0 || ov.applicationsText.length > 0) && (
-          <div class="ov-block">
-            <h2 data-i18n="detail.applicationsTitle">Applications</h2>
-            {ov.applications.length > 0 ? (
-              <div class="app-grid">
-                {ov.applications.map((a: string, i: number) => (
-                  <div class="app-card">
-                    <span class="app-icon" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                    </span>
-                    <span class="app-text">{a}</span>
-                    <span class="app-num">{String(i + 1).padStart(2, '0')}</span>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div class="ov-copy">{ov.applicationsText.map((p: string) => <p>{p}</p>)}</div>
             )}
           </div>
         )}
@@ -186,6 +171,31 @@ const labelFor: Record<string, string> = {
               ))}
             </tbody>
           </table>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {(ov.applications.length > 0 || ov.applicationsText.length > 0) && (
+    <section class="section prose prose-full detail-sub app-section">
+      <div class="wrap detail-wrap">
+        <div class="ov-block">
+          <h2 data-i18n="detail.applicationsTitle">Applications</h2>
+          {ov.applications.length > 0 ? (
+            <div class="app-grid">
+              {ov.applications.map((a: string, i: number) => (
+                <div class="app-card">
+                  <span class="app-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
+                  <span class="app-text">{a}</span>
+                  <span class="app-num">{String(i + 1).padStart(2, '0')}</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div class="ov-copy">{ov.applicationsText.map((p: string) => <p>{p}</p>)}</div>
+          )}
         </div>
       </div>
     </section>

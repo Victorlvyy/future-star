@@ -1,7 +1,11 @@
 ---
 import { LANGUAGES } from '../lib/i18n';
+import { getSiteSettings, DEFAULT_SITE_SETTINGS } from '../lib/content';
 const path = Astro.url.pathname;
-const links = [
+const s = await getSiteSettings();
+
+// 后台没配置导航时保留默认菜单；自定义链接不带 i18n 标记（文字完全由后台控制）
+const defaultLinks = [
   { href: '/', label: 'Home', key: 'nav.home' },
   { href: '/products/', label: 'Products', key: 'nav.products' },
   { href: '/solutions/', label: 'Solutions', key: 'nav.solutions' },
@@ -10,33 +14,44 @@ const links = [
   { href: '/faq/', label: 'FAQ', key: 'nav.faq' },
   { href: '/contact/', label: 'Contact', key: 'nav.contact' },
 ];
+const links: { href: string; label: string; key?: string }[] = s.navLinks.length
+  ? s.navLinks.map(l => ({ href: l.href, label: l.label }))
+  : defaultLinks;
 const isActive = (href: string) => href === '/' ? path === '/' : path.startsWith(href);
+// 文案与默认值一致时才交给 i18n 翻译；后台改过的文案在所有语言下保持用户填写的内容
+const i18nIfDefault = (value: string, def: string, key: string) => value === def ? { 'data-i18n': key } : {};
 ---
 
-<div class="topbar">
-  <div class="wrap">
-    <span data-i18n="topbar.tagline">Reliable Industrial Computing · Fanless · Edge AI · OEM/ODM</span>
-    <span><a href="mailto:info@tpipc.com">info@tpipc.com</a> &nbsp;·&nbsp; +86 137 9044 5523</span>
+{s.showTopbar && (
+  <div class="topbar">
+    <div class="wrap">
+      <span {...i18nIfDefault(s.tagline, DEFAULT_SITE_SETTINGS.tagline, 'topbar.tagline')}>{s.tagline}</span>
+      <span>
+        <a href={`mailto:${s.topEmail}`}>{s.topEmail}</a> &nbsp;·&nbsp; {s.topPhone}
+      </span>
+    </div>
   </div>
-</div>
+)}
 
 <header class="site-header">
   <div class="wrap">
     <nav class="nav">
       <a href="/" class="brand">
-        <span>TP<b>-IPC</b></span>
+        <span>{s.brandFirst}<b>{s.brandAccent}</b></span>
       </a>
       <button class="nav-toggle" aria-label="Toggle menu" data-i18n-attr="aria-label:nav.toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
       <div class="nav-links">
         {links.map(l => (
-          <a href={l.href} class={isActive(l.href) ? 'active' : ''} data-i18n={l.key}>{l.label}</a>
+          <a href={l.href} class={isActive(l.href) ? 'active' : ''} {...(l.key ? { 'data-i18n': l.key } : {})}>{l.label}</a>
         ))}
-        <a href="/contact/" class="nav-cta" data-i18n="nav.quote">Get a quote</a>
-        <div class="lang-switcher">
-          <select class="lang-select" aria-label="Language" title="Language">
-            {LANGUAGES.map(l => <option value={l.code}>{l.native}</option>)}
-          </select>
-        </div>
+        <a href="/contact/" class="nav-cta" {...i18nIfDefault(s.navCtaLabel, DEFAULT_SITE_SETTINGS.navCtaLabel, 'nav.quote')}>{s.navCtaLabel}</a>
+        {s.showLanguageSwitcher && (
+          <div class="lang-switcher">
+            <select class="lang-select" aria-label="Language" title="Language">
+              {LANGUAGES.map(l => <option value={l.code}>{l.native}</option>)}
+            </select>
+          </div>
+        )}
       </div>
     </nav>
   </div>

@@ -79,6 +79,17 @@ export default defineConfig({
                   ])
               ),
             S.documentTypeListItem('cpu').title('CPU Library'),
+            S.divider(),
+            // 单例：站点设置（页眉 / 页尾）
+            S.listItem()
+              .title('Site Settings')
+              .id('siteSettings')
+              .child(
+                S.editor()
+                  .id('siteSettings')
+                  .schemaType('siteSettings')
+                  .documentId('siteSettings')
+              ),
           ]),
     }),
     ...(ENABLE_PRESENTATION

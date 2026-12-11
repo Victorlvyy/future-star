@@ -29,6 +29,24 @@ export const product = defineType({
       name: 'specTable', title: 'Specifications (multi-column)', type: 'object',
       components: { input: SpecTableInput },
       fields: [
+        defineField({
+          name: 'headerMode', title: 'Header style', type: 'string', initialValue: 'merged',
+          hidden: true, // 表头样式在上面自定义编辑器里选择，此处仅存数据
+          options: {
+            list: [
+              { title: 'Single merged title (e.g. Specification) — new columns go under it', value: 'merged' },
+              { title: 'Editable title for each column', value: 'columns' },
+              { title: 'No header row', value: 'none' },
+            ],
+            layout: 'radio',
+          },
+          description: 'Merged = one custom title spanning the whole table; Columns = old per-column titles; None = hide the header row.',
+        }),
+        defineField({
+          name: 'mergedTitle', title: 'Merged header title', type: 'string', initialValue: 'Specification',
+          hidden: true, // 同上，在自定义编辑器里填写
+          description: 'Shown only when Header style = Single merged title. Rename it freely (e.g. Model comparison).',
+        }),
         defineField({ name: 'columns', title: 'Columns', type: 'array', of: [{ type: 'object', name: 'specColumn', fields: [
           defineField({ name: 'title', title: 'Header', type: 'string' }),
           defineField({ name: 'width', title: 'Width (px)', type: 'number' }),

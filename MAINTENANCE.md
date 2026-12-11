@@ -92,8 +92,12 @@ PDF 和图片一样，**存在 Sanity 资产库**。目前 18 个产品里有 11
 
 **怎么填**：打开 https://brillcam-ipc.sanity.studio/ → 找到产品 → **Specifications (multi-column)** 字段，用自定义表格编辑器：
 
-- **列设置区**（顶部虚线框）：每一列有一个表头输入框 + 宽度数字框（px）+ 删除按钮。
-  - **第一列是行名列**（写规格项名称，如 LAN / USB / COM），标题可改，**不能删除**。
+- **表头样式（最上面的蓝框）**：三种可选——
+  - **Single merged title（默认）**：整行表头合并成**一个可自己改的标题**（默认 `Specification`，可改成型号名等），之后**新增的所有列都归在这个标题下**，不再出现 "Value" 字样。标题直接在蓝框里的 Title 输入框改。
+  - **Per-column titles**：每列各自显示一个可编辑表头（旧方式）。选这项后，下面的列设置区才会出现每列标题输入框。
+  - **No header**：前台完全不显示表头行。
+- **列设置区**（顶部虚线框）：每一列有宽度数字框（px）+ 删除按钮。
+  - **第一列是行名列**（写规格项名称，如 LAN / USB / COM），**不能删除**；标题只有在表头样式选 Per-column titles 时才可改。
   - 后面的**数据列可自由增减**：点「+ Add column」加列（最多 12 列），点某列「×」删列。典型用法是**每个数据列对应一种 CPU/机型配置**，用来对比"不同 CPU 下接口不一致"。
   - **列宽自己控制**：每列填像素宽（如首列 200、数据列 160~240），前台严格按此宽度渲染；总宽超出页面时自动横滑。
 - **数据表**：每个单元格直接摊开填，**不用点进每一项**；带「↑ / ↓ / ×」可排序或删除行；点「+ Add row」加行。行顺序即网站显示顺序。
@@ -106,7 +110,7 @@ PDF 和图片一样，**存在 Sanity 资产库**。目前 18 个产品里有 11
 
 ## 三·补二·B、Overview 与 Applications（全宽 + 应用卡片）
 
-详情页下方的 **Overview / Applications** 内容来自 Sanity 产品的 **Overview** 字段（Markdown 回退模式下来自 .md 正文），用 `## 标题` 分段。前台会**自动解析**这些标题，不用再写 HTML：
+详情页下方的 **Overview / Applications** 内容来自 Sanity 产品的 **Overview** 字段（Markdown 回退模式下来自 .md 正文），用 `## 标题` 分段。前台会**自动解析**这些标题，不用再写 HTML。两者已拆成**两个独立版块**，可分别存在/缺席；当前页面顺序是 Specifications → Overview → Supported CPUs → Applications（Applications 在 CPU 表下面）：
 
 - `## Overview` 下的段落 → 全宽正文（铺满 1180px 容器）。
 - `## Applications` 下用 `- 应用点` 每行一条 → 渲染成**两列图标卡片网格**（每张卡带勾选图标和序号），短文本分点展示更精美；手机端自动变单列。
@@ -154,6 +158,26 @@ Studio 左侧 **Content → Products** 已按分类拆成子目录，和产品�
 打开某个产品后，顶部工具栏有 **Move category** 按钮：点开后选目标分类 → **Move**，这个产品就会移到对应目录（本质是改写 category 字段，前台分类筛选也会同步变化）。移动前建议先保存当前编辑内容。
 
 > 分类目录的分组依据是 `category` 字段的 value，不是显示名。要新增/改名分类，修改 `studio/categories.ts` 后重新部署 Studio；已有产品的 category 值必须一起同步，否则会落到 Uncategorized。
+
+---
+
+## 三·补五、页眉 / 页尾文案自己改（Site Settings）
+
+打开 Studio → **Content → Site Settings**（单例，只有一条），里面集中放页眉页尾的可编辑内容，改完 **Publish** 后网站自动重建（自动重建规则已包含 siteSettings）。
+
+**页眉 Header 可改**：
+- 是否显示顶部细条（Show top bar）；
+- 细条左侧标语 Tagline、右侧邮箱与电话；
+- LOGO 文字分两段（Brand text first / accent，如 `TP` + `-IPC`）；
+- 导航按钮文字（Header CTA button text）、是否显示语言切换器；
+- 导航菜单项（Navigation links，填 Label 和 URL）；**留空则用默认菜单**（Home / Products / Solutions / Downloads / Insights / FAQ / Contact）。
+
+**页尾 Footer 可改**：
+- 简介文字；Products / Resources 两列的**标题和每一条链接**（Label + URL）；
+- Contact 列的标题、地址（支持多行）、邮箱、电话、IM 说明文字；
+- 版权公司名与尾句、是否显示 "Built with Astro · Content:" 那行。
+
+> 规则：字段留空或数组为空 → 自动回退到当前默认值，外观不变。后台改过的文案在五种语言下都保持你填的内容；只有沿用默认值的文案才会跟语言切换翻译。初始化脚本 `node scripts/setup-site-settings.mjs`（`--dry` 预览）幂等，文档已建好，直接用 Studio 改即可。
 
 ---
 

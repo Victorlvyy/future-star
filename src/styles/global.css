@@ -39,6 +39,9 @@ ul { margin: 0 0 1em; padding-left: 1.2em; }
 .detail-sub { padding-top: 44px; padding-bottom: 44px; }
 /* Overview 与 Supported CPUs 同为浅底且紧邻，进一步压缩两者之间的空隙 */
 .prose-full.detail-sub + .cpu-section.detail-sub { padding-top: 10px; }
+/* Applications 已独立成版块，放在 CPUs 下面；白底与浅底 CPUs 区分开 */
+.app-section { background: var(--bg); }
+.cpu-section.detail-sub + .app-section.detail-sub { padding-top: 20px; }
 .section-soft { background: var(--bg-soft); }
 .eyebrow {
   display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .14em;
@@ -224,6 +227,11 @@ html[dir="rtl"] .lang-select { background-position: left 9px center; padding: 7p
 .spec-table-multi thead th.spec-rowhead {
   background: var(--navy); color: #fff; z-index: 3;
 }
+/* 合并表头：整行只有一个标题，新增数据列都归属在它下面 */
+.spec-table-multi thead th.spec-merged-head {
+  background: var(--navy); color: #fff; text-align: center; font-size: 14px;
+  letter-spacing: .06em; padding: 13px 16px; border-bottom: 0;
+}
 .spec-table-multi tbody tr:nth-child(even) td { background: #fafbfd; }
 /* 支持的 CPU 整栏表格：列多，允许横向滚动，首列型号加粗高亮 */
 .cpu-section { background: var(--bg-soft); }
@@ -373,6 +381,7 @@ html[dir="rtl"] .lang-select { text-align: right; }
   .section { padding: 52px 0; }
   .detail-sub { padding-top: 36px; padding-bottom: 36px; }
   .prose-full.detail-sub + .cpu-section.detail-sub { padding-top: 8px; }
+  .cpu-section.detail-sub + .app-section.detail-sub { padding-top: 16px; }
   .cta-band .wrap { flex-direction: column; align-items: flex-start; }
   .hero-stats { gap: 20px; flex-wrap: wrap; }
   .footer-grid { grid-template-columns: 1fr; }

@@ -1,5 +1,5 @@
 import { getCollection } from 'astro:content';
-import { getProductsFromSanity, isSanityEnabled, resolveImageUrl, resolveFileUrl, type ImageField, type ProductDoc, type CpuDoc, type SpecTable } from './sanity';
+import { getProductsFromSanity, getSiteSettingsFromSanity, isSanityEnabled, resolveImageUrl, resolveFileUrl, type ImageField, type ProductDoc, type CpuDoc, type SpecTable, type SiteSettingsDoc } from './sanity';
 
 /**
  * 统一内容层：页面只调用这里，不关心内容来自 Markdown 还是 Sanity。
@@ -133,12 +133,17 @@ export function effectiveSpecTable(p: ProductView): SpecTable | null {
       rows: (t as any).rows.map((r: any) => ({
         cells: Array.isArray(r?.cells) ? r.cells.map((x: any) => String(x ?? '')) : [],
       })),
+      // 旧数据没有 headerMode：默认合并为一个 Specification 表头（不再显示 Value）
+      headerMode: (t as any).headerMode || 'merged',
+      mergedTitle: String((t as any).mergedTitle ?? 'Specification'),
     };
   }
   if (p.data.specs && p.data.specs.length) {
     return {
       columns: [{ title: 'Specification', width: 200 }, { title: 'Value' }],
       rows: p.data.specs.map(s => ({ cells: [s.label, s.value] })),
+      headerMode: 'merged',
+      mergedTitle: 'Specification',
     };
   }
   return null;
@@ -148,4 +153,73 @@ export async function getContentSource(): Promise<'markdown' | 'sanity'> {
   if (!isSanityEnabled) return 'markdown';
   const docs = await getProductsFromSanity();
   return docs && docs.length ? 'sanity' : 'markdown';
+}
+
+/** 页眉 / 页尾默认值：Sanity 没配置或字段留空时就用这些，保证外观不变 */
+export const DEFAULT_SITE_SETTINGS = {
+  showTopbar: true,
+  tagline: 'Reliable Industrial Computing · Fanless · Edge AI · OEM/ODM',
+  topEmail: 'info@tpipc.com',
+  topPhone: '+86 137 9044 5523',
+  brandFirst: 'TP',
+  brandAccent: '-IPC',
+  navCtaLabel: 'Get a quote',
+  showLanguageSwitcher: true,
+  navLinks: [] as { label: string; href: string }[],
+  footerDescription: 'Industrial computing solutions for automation, AI and embedded systems. Fanless PCs, panel PCs and OEM/ODM customization.',
+  footerProductsTitle: 'Products',
+  footerProductsLinks: [
+    { label: 'All products', href: '/products/' },
+    { label: 'Embedded PC', href: '/products/?category=embedded' },
+    { label: 'Panel PC', href: '/products/?category=panel-pc' },
+    { label: 'Industrial display', href: '/products/?category=display' },
+    { label: 'Edge AI PC', href: '/products/?category=edge-ai' },
+  ] as { label: string; href: string }[],
+  footerResourcesTitle: 'Resources',
+  footerResourcesLinks: [
+    { label: 'Datasheets & manuals', href: '/downloads/' },
+    { label: 'Solutions', href: '/solutions/' },
+    { label: 'Insights', href: '/insights/' },
+    { label: 'FAQ', href: '/faq/' },
+    { label: 'Contact us', href: '/contact/' },
+  ] as { label: string; href: string }[],
+  footerContactTitle: 'Get in touch',
+  footerAddress: '801, No.80 Dongjiang Avenue\nShilong, Dongguan, Guangdong\nChina 523326',
+  footerEmail: 'info@tpipc.com',
+  footerPhone: '+86 137 9044 5523',
+  footerImText: 'WhatsApp · Skype · Telegram',
+  footerCompany: 'Dongguan City Tuolang Industrial Equipment Co., Ltd.',
+  footerRights: 'All rights reserved.',
+  showBuiltWith: true,
+};
+
+export type SiteSettings = typeof DEFAULT_SITE_SETTINGS;
+
+/** 合并 Sanity 站点设置与默认值：空字符串 / 空数组 / null 都视为未填写 */
+export async function getSiteSettings(): Promise<SiteSettings> {
+  const d: SiteSettingsDoc | null = await getSiteSettingsFromSanity();
+  if (!d) return { ...DEFAULT_SITE_SETTINGS };
+  const s = { ...DEFAULT_SITE_SETTINGS };
+  const textFields = [
+    'tagline', 'topEmail', 'topPhone', 'brandFirst', 'brandAccent', 'navCtaLabel',
+    'footerDescription', 'footerProductsTitle', 'footerResourcesTitle', 'footerContactTitle',
+    'footerAddress', 'footerEmail', 'footerPhone', 'footerImText', 'footerCompany', 'footerRights',
+  ] as const;
+  for (const k of textFields) {
+    const v = d[k];
+    if (typeof v === 'string' && v.trim()) (s as any)[k] = v;
+  }
+  const boolFields = ['showTopbar', 'showLanguageSwitcher', 'showBuiltWith'] as const;
+  for (const k of boolFields) {
+    if (typeof d[k] === 'boolean') (s as any)[k] = d[k];
+  }
+  for (const k of ['navLinks', 'footerProductsLinks', 'footerResourcesLinks'] as const) {
+    const arr = d[k];
+    if (Array.isArray(arr) && arr.length) {
+      (s as any)[k] = arr
+        .filter((l: any) => l && typeof l.label === 'string' && typeof l.href === 'string')
+        .map((l: any) => ({ label: l.label, href: l.href }));
+    }
+  }
+  return s;
 }

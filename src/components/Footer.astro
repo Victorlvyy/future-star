@@ -1,7 +1,34 @@
 ---
-import { getContentSource } from '../lib/content';
+import { getContentSource, getSiteSettings, DEFAULT_SITE_SETTINGS } from '../lib/content';
 const year = new Date().getFullYear();
 const source = await getContentSource();
+const s = await getSiteSettings();
+
+const i18nIfDefault = (value: string, def: string, key: string) => value === def ? { 'data-i18n': key } : {};
+const sameLinks = (a: { label: string; href: string }[], b: { label: string; href: string }[]) =>
+  JSON.stringify(a) === JSON.stringify(b);
+
+const defaultProductLinks = [
+  { label: 'All products', href: '/products/', key: 'footer.allProducts' },
+  { label: 'Embedded PC', href: '/products/?category=embedded', key: 'footer.embedded' },
+  { label: 'Panel PC', href: '/products/?category=panel-pc', key: 'footer.panel' },
+  { label: 'Industrial display', href: '/products/?category=display', key: 'footer.display' },
+  { label: 'Edge AI PC', href: '/products/?category=edge-ai', key: 'footer.edgeAi' },
+];
+const defaultResourceLinks = [
+  { label: 'Datasheets & manuals', href: '/downloads/', key: 'footer.datasheets' },
+  { label: 'Solutions', href: '/solutions/', key: 'footer.solutions' },
+  { label: 'Insights', href: '/insights/', key: 'footer.insights' },
+  { label: 'FAQ', href: '/faq/', key: 'footer.faq' },
+  { label: 'Contact us', href: '/contact/', key: 'footer.contact' },
+];
+const productLinks: { label: string; href: string; key?: string }[] = sameLinks(s.footerProductsLinks, DEFAULT_SITE_SETTINGS.footerProductsLinks)
+  ? defaultProductLinks
+  : s.footerProductsLinks;
+const resourceLinks: { label: string; href: string; key?: string }[] = sameLinks(s.footerResourcesLinks, DEFAULT_SITE_SETTINGS.footerResourcesLinks)
+  ? defaultResourceLinks
+  : s.footerResourcesLinks;
+const addressLines = s.footerAddress.split(/\r?\n/);
 ---
 
 <footer class="site-footer">
@@ -9,38 +36,36 @@ const source = await getContentSource();
     <div class="footer-grid">
       <div class="footer-brand">
         <a href="/" class="brand" style="color:#fff">
-          <span>TP<b style="color:var(--accent)">-IPC</b></span>
+          <span>{s.brandFirst}<b style="color:var(--accent)">{s.brandAccent}</b></span>
         </a>
-        <p style="margin-top:16px" data-i18n="footer.desc">Industrial computing solutions for automation, AI and embedded systems. Fanless PCs, panel PCs and OEM/ODM customization.</p>
+        <p style="margin-top:16px" {...i18nIfDefault(s.footerDescription, DEFAULT_SITE_SETTINGS.footerDescription, 'footer.desc')}>{s.footerDescription}</p>
       </div>
       <div>
-        <h4 data-i18n="footer.products">Products</h4>
-        <a href="/products/" data-i18n="footer.allProducts">All products</a>
-        <a href="/products/?category=embedded" data-i18n="footer.embedded">Embedded PC</a>
-        <a href="/products/?category=panel-pc" data-i18n="footer.panel">Panel PC</a>
-        <a href="/products/?category=display" data-i18n="footer.display">Industrial display</a>
-        <a href="/products/?category=edge-ai" data-i18n="footer.edgeAi">Edge AI PC</a>
+        <h4 {...i18nIfDefault(s.footerProductsTitle, DEFAULT_SITE_SETTINGS.footerProductsTitle, 'footer.products')}>{s.footerProductsTitle}</h4>
+        {productLinks.map(l => (
+          <a href={l.href} {...(l.key ? { 'data-i18n': l.key } : {})}>{l.label}</a>
+        ))}
       </div>
       <div>
-        <h4 data-i18n="footer.resources">Resources</h4>
-        <a href="/downloads/" data-i18n="footer.datasheets">Datasheets & manuals</a>
-        <a href="/solutions/" data-i18n="footer.solutions">Solutions</a>
-        <a href="/insights/" data-i18n="footer.insights">Insights</a>
-        <a href="/faq/" data-i18n="footer.faq">FAQ</a>
-        <a href="/contact/" data-i18n="footer.contact">Contact us</a>
+        <h4 {...i18nIfDefault(s.footerResourcesTitle, DEFAULT_SITE_SETTINGS.footerResourcesTitle, 'footer.resources')}>{s.footerResourcesTitle}</h4>
+        {resourceLinks.map(l => (
+          <a href={l.href} {...(l.key ? { 'data-i18n': l.key } : {})}>{l.label}</a>
+        ))}
       </div>
       <div>
-        <h4 data-i18n="footer.getInTouch">Get in touch</h4>
-        <p>801, No.80 Dongjiang Avenue<br/>Shilong, Dongguan, Guangdong<br/>China 523326</p>
-        <a href="mailto:info@tpipc.com">info@tpipc.com</a>
-        <a href="tel:+8613790445523">+86 137 9044 5523</a>
-        <p style="margin-top:10px;color:#7e93aa" data-i18n="footer.im">WhatsApp · Skype · Telegram</p>
+        <h4 {...i18nIfDefault(s.footerContactTitle, DEFAULT_SITE_SETTINGS.footerContactTitle, 'footer.getInTouch')}>{s.footerContactTitle}</h4>
+        <p>{addressLines.map((line, i) => <Fragment>{line}{i < addressLines.length - 1 ? <br /> : null}</Fragment>)}</p>
+        <a href={`mailto:${s.footerEmail}`}>{s.footerEmail}</a>
+        <a href={`tel:${s.footerPhone.replace(/[^+\d]/g, '')}`}>{s.footerPhone}</a>
+        <p style="margin-top:10px;color:#7e93aa" {...i18nIfDefault(s.footerImText, DEFAULT_SITE_SETTINGS.footerImText, 'footer.im')}>{s.footerImText}</p>
       </div>
     </div>
     <div class="footer-bottom">
       <div class="wrap" style="padding:0">
-        <span>© {year} Dongguan City Tuolang Industrial Equipment Co., Ltd. <span data-i18n="footer.rights">All rights reserved.</span></span>
-        <span><span data-i18n="footer.built">Built with Astro · Content:</span> {source === 'sanity' ? 'Sanity CMS' : 'Markdown files'}</span>
+        <span>© {year} {s.footerCompany} <span {...i18nIfDefault(s.footerRights, DEFAULT_SITE_SETTINGS.footerRights, 'footer.rights')}>{s.footerRights}</span></span>
+        {s.showBuiltWith && (
+          <span><span data-i18n="footer.built">Built with Astro · Content:</span> {source === 'sanity' ? 'Sanity CMS' : 'Markdown files'}</span>
+        )}
       </div>
     </div>
   </div>

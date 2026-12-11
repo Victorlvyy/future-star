@@ -61,8 +61,17 @@ export function SpecTableInput(props: any) {
       }))
     : [];
 
-  function commit(cols: SpecColumn[], rws: SpecRow[]) {
-    props.onChange(set({ columns: cols, rows: rws }, []));
+  const rawAny = raw as any;
+  const headerMode: 'merged' | 'columns' | 'none' = rawAny.headerMode || 'merged';
+  const mergedTitle: string = String(rawAny.mergedTitle ?? 'Specification');
+
+  function commit(cols: SpecColumn[], rws: SpecRow[], extra?: Record<string, any>) {
+    // 展开 raw 保留 headerMode / mergedTitle 等其它字段，避免整体 set 时丢失
+    props.onChange(set({ ...rawAny, columns: cols, rows: rws, ...(extra || {}) }, []));
+  }
+
+  function patchHeader(patch: Record<string, any>) {
+    commit(columns, rows, patch);
   }
 
   function patchColumn(key: string, field: 'title' | 'width', v: string) {
@@ -138,11 +147,51 @@ export function SpecTableInput(props: any) {
 
   const children: React.ReactNode[] = [];
 
+  // 表头样式选择：合并标题 / 每列标题 / 不显示表头
+  children.push(React.createElement(
+    'div',
+    { key: 'headmode', style: { padding: 12, background: '#eef5ff', border: '1px solid #bcd4f7', borderRadius: 8, marginBottom: 12 } },
+    React.createElement('div', { style: { fontSize: 12, fontWeight: 700, color: '#1a4480', marginBottom: 8 } }, 'Header style'),
+    React.createElement(
+      'div',
+      { style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 } },
+      ...([
+        { value: 'merged', label: 'Single merged title' },
+        { value: 'columns', label: 'Per-column titles' },
+        { value: 'none', label: 'No header' },
+      ] as const).map(opt => React.createElement('button', {
+        type: 'button', key: opt.value,
+        onClick: () => patchHeader({ headerMode: opt.value }),
+        style: {
+          ...miniBtn,
+          borderColor: headerMode === opt.value ? '#2276fc' : '#c8ced8',
+          background: headerMode === opt.value ? '#2276fc' : '#fff',
+          color: headerMode === opt.value ? '#fff' : '#334',
+          fontWeight: headerMode === opt.value ? 600 : 400,
+        },
+      }, opt.label))
+    ),
+    headerMode === 'merged'
+      ? React.createElement('div', { style: { display: 'flex', gap: 8, alignItems: 'center' } },
+          React.createElement('span', { style: { fontSize: 12, color: '#556' } }, 'Title:'),
+          React.createElement('input', {
+            type: 'text', value: mergedTitle, placeholder: 'Specification',
+            onChange: (e: React.ChangeEvent<HTMLInputElement>) => patchHeader({ mergedTitle: e.target.value }),
+            style: { ...headInput, maxWidth: 320 },
+          })
+        )
+      : null
+  ));
+
   // 说明
   children.push(React.createElement(
     'div',
     { key: 'hint', style: { fontSize: 12, color: '#556', marginBottom: 10, lineHeight: 1.55 } },
-    'First column = row label (e.g. LAN / USB). Add data columns for each CPU option or model. Set each column width in pixels; the table scrolls horizontally on the site if it is wider than the page.'
+    headerMode === 'merged'
+      ? 'The whole header row shows one title above. Every data column (including columns you add later) sits under it. First column = row label (e.g. LAN / USB). Set each column width in pixels.'
+      : headerMode === 'none'
+        ? 'No header row is shown on the site. First column = row label; the rest are data columns. Set each column width in pixels.'
+        : 'Each column shows its own editable title. First column = row label (e.g. LAN / USB). Add data columns for each CPU option or model. Set each column width in pixels.'
   ));
 
   // 列设置区：每列标题 + 宽度 + 删除
@@ -154,11 +203,16 @@ export function SpecTableInput(props: any) {
       'div',
       { key: c._key, style: { display: 'flex', gap: 8, alignItems: 'center', marginBottom: 6 } },
       React.createElement('span', { style: { fontSize: 11, color: '#889', width: 20 } }, String(idx + 1)),
-      React.createElement('input', {
-        type: 'text', value: c.title, placeholder: idx === 0 ? 'Specification' : 'e.g. i5-12400',
-        onChange: (e: React.ChangeEvent<HTMLInputElement>) => patchColumn(c._key, 'title', e.target.value),
-        style: headInput,
-      }),
+      headerMode === 'columns'
+        ? React.createElement('input', {
+            type: 'text', value: c.title, placeholder: idx === 0 ? 'Specification' : 'e.g. i5-12400',
+            onChange: (e: React.ChangeEvent<HTMLInputElement>) => patchColumn(c._key, 'title', e.target.value),
+            style: headInput,
+          })
+        : React.createElement('span', {
+            style: { fontSize: 12, color: '#556', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+            title: c.title || '(untitled)',
+          }, (idx === 0 ? 'Row label · ' : 'Data · ') + (c.title || '(untitled)')),
       React.createElement('input', {
         type: 'number', value: c.width, min: 80, step: 10,
         onChange: (e: React.ChangeEvent<HTMLInputElement>) => patchColumn(c._key, 'width', e.target.value),
