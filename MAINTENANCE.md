@@ -132,10 +132,28 @@ PDF 和图片一样，**存在 Sanity 资产库**。目前 18 个产品里有 11
 2. **在产品里勾选**：打开产品 → **Supported CPUs** 字段 → 用品牌/世代/插槽下拉和关键词框筛出型号 → 勾选加入。已选型号以芯片形式显示在上方，带 ↑ / ↓ / × 排序或移除，**顺序就是前台表格顺序**。Publish 后网站自动重建上线。
 
 - 前台表格共 **6 列**：Model（含品牌）/ Architecture / Cores · Threads / Frequency / Integrated Graphics / TDP。原先的 Brand、Generation、Socket 三列已移除（品牌并入型号名）。
-- 目前已建 **38 个型号**（6–14 代 Core、Celeron、Pentium、Core Ultra、Jetson 等），架构代号和核显型号按行业公开规格填写，**请以实际配置为准，在 Studio 里随时改**。
+- 目前已建 **51 个型号**（6–14 代 Core、Celeron、Pentium、Core Ultra、Jetson 等），其中包含 12/13/14 代的 **35W T 系列**（如 `Intel® Core™ i7-12700T`）和 **NVIDIA Jetson AGX Orin 32GB / 64GB、AGX Xavier**。架构代号和核显型号按行业公开规格填写，**请以实际配置为准，在 Studio 里随时改**。
 - 型号库是共享的：一个型号建一次，可给任意多个产品勾选。
-- 批量脚本：`node scripts/import-cpus.mjs` 新建型号；`node scripts/upgrade-cpus.mjs` 用于把旧格式型号升级为「带品牌 + 架构 + 核显」的新格式（幂等，按旧型号名匹配）。两个脚本都支持 `--dry` 预览。
+- 批量脚本：
+  - `node scripts/add-cpus.mjs`：追加新型号（幂等按 model 去重，**不改产品关联**）；`--dry` 预览，`--update` 覆盖已存在型号的字段。
+  - `node scripts/import-cpus.mjs`：首次建库并按产品型号关键词自动关联；
+  - `node scripts/upgrade-cpus.mjs`：把旧格式型号升级为「带品牌 + 架构 + 核显」的新格式。
+  - 三个脚本都支持 `--dry` 预览。新增型号后需在产品里勾选才会在前台显示。
 - 表格列多时可在页面上横向滚动；未填的参数显示「—」。
+
+---
+
+## 三·补四、按分类管理产品 / 移动分类
+
+Studio 左侧 **Content → Products** 已按分类拆成子目录，和产品的 **Category** 字段一一对应：
+
+- All products（全部）
+- Embedded PC / Panel PC / Industrial Display / Rackmount IPC / Edge AI PC
+- Uncategorized（未填分类的兜底目录）
+
+打开某个产品后，顶部工具栏有 **Move category** 按钮：点开后选目标分类 → **Move**，这个产品就会移到对应目录（本质是改写 category 字段，前台分类筛选也会同步变化）。移动前建议先保存当前编辑内容。
+
+> 分类目录的分组依据是 `category` 字段的 value，不是显示名。要新增/改名分类，修改 `studio/categories.ts` 后重新部署 Studio；已有产品的 category 值必须一起同步，否则会落到 Uncategorized。
 
 ---
 

@@ -64,7 +64,7 @@ const labelFor: Record<string, string> = {
   </section>
 
   {specTable && (
-    <section class="section specs-section">
+    <section class="section specs-section detail-sub">
       <div class="wrap detail-wrap">
         <span class="eyebrow" data-i18n="common.technicalData">Technical data</span>
         <h2 style="font-size:26px;margin-bottom:8px" data-i18n="detail.specTitle">Specifications</h2>
@@ -102,46 +102,8 @@ const labelFor: Record<string, string> = {
     </section>
   )}
 
-  {product.data.cpus.length > 0 && (
-    <section class="section cpu-section">
-      <div class="wrap detail-wrap">
-        <span class="eyebrow" data-i18n="detail.cpuEyebrow">Processor options</span>
-        <h2 style="font-size:26px;margin-bottom:8px" data-i18n="detail.cpuTitle">Supported CPUs</h2>
-        <p style="color:var(--ink-soft);font-size:14px;margin-bottom:26px">
-          <span data-i18n="detail.cpuLead" data-i18n-n={product.data.model}>Available CPU configurations for {product.data.model}. Contact us for availability and customization.</span>
-        </p>
-        <div class="cpu-table-wrap">
-          <table class="cpu-table">
-            <thead>
-              <tr>
-                <th data-i18n="cpu.model">Model</th>
-                <th data-i18n="cpu.architecture">Architecture</th>
-                <th data-i18n="cpu.cores">Cores / Threads</th>
-                <th data-i18n="cpu.frequency">Frequency</th>
-                <th data-i18n="cpu.graphics">Integrated Graphics</th>
-                <th data-i18n="cpu.tdp">TDP</th>
-              </tr>
-            </thead>
-            <tbody>
-              {product.data.cpus.map((c: any) => (
-                <tr>
-                  <td class="cpu-model">{c.model}</td>
-                  <td>{c.architecture || '—'}</td>
-                  <td>{c.cores || '—'}</td>
-                  <td>{c.frequency || '—'}</td>
-                  <td>{c.graphics || '—'}</td>
-                  <td>{c.tdp || '—'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-  )}
-
   {(ov.overview.length > 0 || ov.overviewBullets.length > 0 || ov.applications.length > 0 || ov.applicationsText.length > 0 || ov.sections.length > 0) && (
-    <section class="section section-soft prose prose-full">
+    <section class="section section-soft prose prose-full detail-sub">
       <div class="wrap detail-wrap">
         {ov.overview.length > 0 && (
           <div class="ov-block">
@@ -187,6 +149,44 @@ const labelFor: Record<string, string> = {
             )}
           </div>
         ))}
+      </div>
+    </section>
+  )}
+
+  {product.data.cpus.length > 0 && (
+    <section class="section cpu-section detail-sub">
+      <div class="wrap detail-wrap">
+        <span class="eyebrow" data-i18n="detail.cpuEyebrow">Processor options</span>
+        <h2 style="font-size:26px;margin-bottom:8px" data-i18n="detail.cpuTitle">Supported CPUs</h2>
+        <p style="color:var(--ink-soft);font-size:14px;margin-bottom:26px">
+          <span data-i18n="detail.cpuLead" data-i18n-n={product.data.model}>Available CPU configurations for {product.data.model}. Contact us for availability and customization.</span>
+        </p>
+        <div class="cpu-table-wrap">
+          <table class="cpu-table">
+            <thead>
+              <tr>
+                <th data-i18n="cpu.model">Model</th>
+                <th data-i18n="cpu.architecture">Architecture</th>
+                <th data-i18n="cpu.cores">Cores / Threads</th>
+                <th data-i18n="cpu.frequency">Frequency</th>
+                <th data-i18n="cpu.graphics">Integrated Graphics</th>
+                <th data-i18n="cpu.tdp">TDP</th>
+              </tr>
+            </thead>
+            <tbody>
+              {product.data.cpus.map((c: any) => (
+                <tr>
+                  <td class="cpu-model">{c.model}</td>
+                  <td>{c.architecture || '—'}</td>
+                  <td>{c.cores || '—'}</td>
+                  <td>{c.frequency || '—'}</td>
+                  <td>{c.graphics || '—'}</td>
+                  <td>{c.tdp || '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
   )}

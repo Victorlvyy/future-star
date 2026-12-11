@@ -3,6 +3,7 @@ import { MultiImageInput } from '../components/MultiImageInput';
 import { SpecsInput } from '../components/SpecsInput';
 import { SpecTableInput } from '../components/SpecTableInput';
 import { CpuPickerInput } from '../components/CpuPickerInput';
+import { PRODUCT_CATEGORIES } from '../categories';
 
 // 产品文档类型：字段与 Astro 的 content.config.ts schema 一一对应
 export const product = defineType({
@@ -15,15 +16,7 @@ export const product = defineType({
     defineField({ name: 'model', title: 'Model code', type: 'string', description: 'e.g. IBOX-601-GT-PRO' }),
     defineField({
       name: 'category', title: 'Category', type: 'string',
-      options: {
-        list: [
-          { title: 'Embedded PC', value: 'embedded' },
-          { title: 'Panel PC', value: 'panel-pc' },
-          { title: 'Industrial Display', value: 'display' },
-          { title: 'Rackmount IPC', value: 'rackmount' },
-          { title: 'Edge AI PC', value: 'edge-ai' },
-        ],
-      },
+      options: { list: PRODUCT_CATEGORIES },
       validation: r => r.required(),
     }),
     defineField({ name: 'series', title: 'Series', type: 'string' }),

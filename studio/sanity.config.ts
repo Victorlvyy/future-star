@@ -2,6 +2,8 @@ import { defineConfig } from 'sanity';
 import { structureTool } from 'sanity/structure';
 import { presentationTool, defineLocations } from 'sanity/presentation';
 import { schemaTypes } from './schemas';
+import { PRODUCT_CATEGORIES } from './categories';
+import { MoveCategoryAction } from './components/MoveCategoryAction';
 
 // Sanity 项目信息。Project ID / Dataset 是公开值，直接写死即可；
 // 部署用的 API Token 只通过环境变量 SANITY_AUTH_TOKEN 提供，不写进代码。
@@ -37,7 +39,48 @@ export default defineConfig({
   projectId,
   dataset,
   plugins: [
-    structureTool(),
+    structureTool({
+      structure: (S: any) =>
+        S.list()
+          .title('Content')
+          .items([
+            // Product 目录下的子项：全部产品 + 按 Category 分组 + 未分类
+            S.listItem()
+              .title('Products')
+              .id('products')
+              .child(
+                S.list()
+                  .title('Products')
+                  .items([
+                    S.documentTypeListItem('product').title('All products'),
+                    S.divider(),
+                    ...PRODUCT_CATEGORIES.map((c) =>
+                      S.listItem()
+                        .title(c.title)
+                        .id(`product-category-${c.value}`)
+                        .child(
+                          S.documentList()
+                            .title(c.title)
+                            .filter('_type == "product" && category == $category')
+                            .params({ category: c.value })
+                            .defaultOrdering([{ field: 'order', direction: 'asc' }])
+                        )
+                    ),
+                    S.divider(),
+                    S.listItem()
+                      .title('Uncategorized')
+                      .id('product-category-uncategorized')
+                      .child(
+                        S.documentList()
+                          .title('Uncategorized')
+                          .filter('_type == "product" && !defined(category)')
+                          .defaultOrdering([{ field: 'order', direction: 'asc' }])
+                      ),
+                  ])
+              ),
+            S.documentTypeListItem('cpu').title('CPU Library'),
+          ]),
+    }),
     ...(ENABLE_PRESENTATION
       ? [
           presentationTool({
@@ -49,4 +92,8 @@ export default defineConfig({
       : []),
   ],
   schema: { types: schemaTypes },
+  document: {
+    actions: (prev: any[], context: any) =>
+      context.schemaType === 'product' ? [...prev, MoveCategoryAction] : prev,
+  },
 });
