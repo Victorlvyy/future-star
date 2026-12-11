@@ -30,17 +30,24 @@ export function MoveCategoryAction(props: any) {
 
   const doc = draft || published;
   const current: string = doc?.category || '';
-  const docId = draft?._id || published?._id;
+  // 关键：草稿和发布态的 id 不同（drafts.xxx / xxx）。必须同时更新两者，
+  // 否则只改草稿时前台读发布态仍是旧分类，造成「后台生效、网站没变」。
+  const draftId = draft?._id as string | undefined;
+  const publishedId = published?._id as string | undefined;
 
   async function move() {
-    if (!docId || !target || target === current) {
+    if ((!draftId && !publishedId) || !target || target === current) {
       setOpen(false);
       return;
     }
     setBusy(true);
     setError('');
     try {
-      await client.patch(docId).set({ category: target }).commit();
+      // 两处都写：已发布的立即生效（并触发自动重建），草稿也同步避免下次发布回滚。
+      const patches = [draftId, publishedId]
+        .filter((id): id is string => Boolean(id))
+        .map(id => client.patch(id).set({ category: target }).commit());
+      await Promise.all(patches);
       setOpen(false);
       onComplete();
     } catch (err: any) {
@@ -55,7 +62,7 @@ export function MoveCategoryAction(props: any) {
         text="Move category"
         mode="ghost"
         tone="primary"
-        disabled={!docId}
+        disabled={!draftId && !publishedId}
         onClick={() => {
           setTarget(current);
           setError('');
@@ -92,7 +99,7 @@ export function MoveCategoryAction(props: any) {
                 </Select>
               </label>
               <Text size={1} muted>
-                移动后产品会出现在 Content → Products 下对应的分类目录里。建议先保存当前编辑内容。
+                移动会同时写入草稿和已发布版本，网站随即自动更新，无需再单独点 Publish。产品也会出现在 Content → Products 对应的分类目录里。
               </Text>
               {error && <Text size={1} tone="critical">{error}</Text>}
               <Flex gap={2} justify="flex-end">

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>高效提需求指南 · 两天协作复盘</title>
+<style>
+  @page { size: A4; margin: 17mm 16mm 16mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", "Hiragino Sans GB", sans-serif;
+    color: #1a2c42; font-size: 11pt; line-height: 1.75;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .navy { color: #0e2e50; }
+  .accent { color: #e8722c; }
+
+  /* ---------- 封面 ---------- */
+  .cover {
+    page-break-after: always; min-height: 258mm;
+    background: linear-gradient(150deg, #0b2440 0%, #123a63 55%, #16406e 100%);
+    color: #fff; border-radius: 10px; padding: 26mm 20mm 20mm;
+    position: relative; overflow: hidden;
+  }
+  .cover::after {
+    content: ''; position: absolute; right: -40mm; top: -30mm;
+    width: 120mm; height: 120mm; border-radius: 50%;
+    background: radial-gradient(circle, rgba(232,114,44,.35), rgba(232,114,44,0) 68%);
+  }
+  .cover .kicker {
+    display: inline-block; font-size: 9.5pt; letter-spacing: .28em; font-weight: 700;
+    color: #ffb27a; border: 1px solid rgba(255,178,122,.5);
+    padding: 5px 12px; border-radius: 20px; margin-bottom: 18mm;
+  }
+  .cover h1 { font-size: 30pt; line-height: 1.32; margin: 0 0 8mm; letter-spacing: -.02em; }
+  .cover h1 em { font-style: normal; color: #ffb27a; }
+  .cover .sub { font-size: 14pt; color: #d3e2f1; margin: 0 0 20mm; max-width: 130mm; }
+  .cover .meta {
+    position: absolute; left: 20mm; bottom: 18mm; right: 20mm;
+    display: flex; justify-content: space-between; align-items: flex-end;
+    border-top: 1px solid rgba(255,255,255,.22); padding-top: 6mm;
+    font-size: 9.5pt; color: #a9c4de;
+  }
+  .cover .meta strong { color: #fff; font-size: 11pt; }
+
+  /* ---------- 通用排版 ---------- */
+  h2.sec {
+    font-size: 17pt; color: #0e2e50; margin: 0 0 2mm;
+    display: flex; align-items: center; gap: 10px;
+  }
+  h2.sec .num {
+    display: inline-grid; place-items: center; width: 30px; height: 30px; flex: none;
+    background: #0e2e50; color: #fff; border-radius: 8px; font-size: 12pt; font-weight: 800;
+  }
+  .sec-rule { height: 3px; width: 46px; background: #e8722c; border-radius: 3px; margin: 0 0 6mm 40px; }
+  .lead { color: #4a5b6e; font-size: 11pt; margin: 0 0 6mm; }
+  p { margin: 0 0 3mm; }
+  .block { margin: 0 0 9mm; }
+  .page-break { page-break-before: always; }
+  .avoid { page-break-inside: avoid; }
+
+  /* ---------- 阶段表 ---------- */
+  table.stages { width: 100%; border-collapse: collapse; margin-top: 3mm; font-size: 10pt; }
+  table.stages th {
+    background: #0e2e50; color: #fff; text-align: left; padding: 9px 11px; font-weight: 700;
+  }
+  table.stages td { padding: 9px 11px; border-bottom: 1px solid #e2e8ef; vertical-align: top; }
+  table.stages tr:nth-child(even) td { background: #f7fafc; }
+  table.stages td:first-child { font-weight: 800; color: #e8722c; white-space: nowrap; width: 15mm; }
+  table.stages td:nth-child(2) { width: 78mm; }
+  .tag {
+    display: inline-block; background: #eaf1f8; color: #16406e; font-size: 8.5pt;
+    padding: 1px 7px; border-radius: 12px; margin: 1px 3px 1px 0; font-weight: 600;
+  }
+
+  /* ---------- 原则卡片 ---------- */
+  .principle {
+    page-break-inside: avoid; margin: 0 0 7mm;
+    border: 1px solid #e2e8ef; border-left: 4px solid #e8722c;
+    border-radius: 9px; padding: 5mm 6mm 5.5mm; background: #fff;
+  }
+  .principle h3 { margin: 0 0 2mm; font-size: 12.5pt; color: #0e2e50; }
+  .principle h3 .pnum {
+    color: #e8722c; font-weight: 800; margin-right: 6px;
+  }
+  .principle .why { color: #4a5b6e; margin: 0 0 3mm; font-size: 10.5pt; }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; margin-top: 2.5mm; }
+  .cmp { border-radius: 7px; padding: 3mm 3.5mm; font-size: 9.5pt; line-height: 1.6; }
+  .cmp .lbl { display: block; font-weight: 800; font-size: 8.5pt; letter-spacing: .05em; margin-bottom: 1.5mm; }
+  .cmp.bad { background: #fdf1ef; border: 1px solid #f3d5cf; }
+  .cmp.bad .lbl { color: #b8402e; }
+  .cmp.good { background: #eaf6f1; border: 1px solid #cde9dd; }
+  .cmp.good .lbl { color: #14715b; }
+  .takeaway {
+    margin-top: 3mm; padding: 2.5mm 3.5mm; background: #f5f8fb;
+    border-radius: 6px; font-size: 10pt; color: #16406e;
+  }
+  .takeaway b { color: #e8722c; }
+
+  /* ---------- 模板 ---------- */
+  .tpl {
+    page-break-inside: avoid; background: #0e2e50; color: #fff;
+    border-radius: 10px; padding: 6mm 7mm; margin-top: 3mm;
+  }
+  .tpl h3 { margin: 0 0 3mm; color: #ffb27a; font-size: 13pt; }
+  .tpl .row { display: flex; gap: 3mm; margin-bottom: 2.5mm; font-size: 10pt; }
+  .tpl .row .k {
+    flex: none; width: 30mm; font-weight: 700; color: #ffd2ac;
+  }
+  .tpl .row .v { color: #e8f0f8; }
+  .tpl .note { margin-top: 3mm; font-size: 9pt; color: #a9c4de; border-top: 1px solid rgba(255,255,255,.2); padding-top: 2.5mm; }
+
+  /* ---------- 约定清单 ---------- */
+  ul.deals { list-style: none; padding: 0; margin: 3mm 0 0; }
+  ul.deals li {
+    position: relative; padding: 2.6mm 0 2.6mm 10mm; border-bottom: 1px solid #edf1f5;
+    font-size: 10.5pt;
+  }
+  ul.deals li::before {
+    content: ''; position: absolute; left: 0; top: 4.4mm;
+    width: 6mm; height: 6mm; border-radius: 50%; background: #eaf6f1;
+    border: 1px solid #9ed8c3;
+  }
+  ul.deals li::after {
+    content: ''; position: absolute; left: 1.8mm; top: 6.1mm;
+    width: 2.2mm; height: 1.2mm; border-left: 1.8px solid #14715b; border-bottom: 1.8px solid #14715b;
+    transform: rotate(-45deg);
+  }
+  ul.deals li b { color: #0e2e50; }
+
+  /* ---------- 结语 ---------- */
+  .ending {
+    page-break-inside: avoid; margin-top: 6mm; padding: 7mm;
+    background: linear-gradient(120deg, #fff6ef, #fdeee1); border: 1px solid #f6d6bd;
+    border-radius: 10px; text-align: center;
+  }
+  .ending .big { font-size: 15pt; font-weight: 800; color: #0e2e50; line-height: 1.6; }
+  .ending .big span { color: #e8722c; }
+  .ending .small { font-size: 9.5pt; color: #7b8999; margin-top: 2mm; }
+  .footer-note { margin-top: 8mm; text-align: center; font-size: 8.5pt; color: #9aa8b6; }
+</style>
+</head>
+<body>
+
+<!-- ============ 封面 ============ -->
+<section class="cover">
+  <span class="kicker">两天协作 · 复盘笔记</span>
+  <h1>把需求说清楚，<br>让协作<em>更省力</em></h1>
+  <p class="sub">这不是一份技术说明书，而是一份写给你自己的「提需求指南」。<br>从这两天我们反复调整的地方出发，总结怎样说，才能一次做对、少走回头路。</p>
+  <div class="meta">
+    <div><strong>victor.yuanping@qq.com</strong><br>网站项目协作备忘</div>
+    <div>2026 年 12 月 11 日<br>brillcamipc.com</div>
+  </div>
+</section>
+
+<!-- ============ 导读 + 历程 ============ -->
+<div class="block">
+  <h2 class="sec"><span class="num">1</span>这两天，我们一起走过了什么</h2>
+  <div class="sec-rule"></div>
+  <p class="lead">先快速回顾一下全过程。你会发现：每一次大的前进，都始于一句"说清楚了的话"；而每一次返工，几乎都源于"方向没定就开工"。下面这张表帮你把这两天的脉络串起来。</p>
+
+  <table class="stages">
+    <thead><tr><th>阶段</th><th>我们一起完成的事</th><th>你当时做的关键决定</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>01 定方向</td>
+        <td>分析旧站 tpipc.com，评估 WordPress 架构，设计新方案。</td>
+        <td><span class="tag">新域名重建</span><span class="tag">接受 SEO 断崖</span></td>
+      </tr>
+      <tr>
+        <td>02 打地基</td>
+        <td>搭建网站、后台、托管、域名、 enquiry 表单、图片/PDF 素材库、发布自动化。</td>
+        <td><span class="tag">内容后台化管理</span><span class="tag">改完自动上线</span></td>
+      </tr>
+      <tr>
+        <td>03 打磨呈现</td>
+        <td>产品图与轮播、Alt text、多列规格表、CPU 型号库、五语界面。</td>
+        <td><span class="tag">透明底图</span><span class="tag">五语但不做中文</span><span class="tag">参数保留英文</span></td>
+      </tr>
+      <tr>
+        <td>04 内容自主</td>
+        <td>页眉页尾可编辑、分类可自建、Products 大菜单、表头默认产品型号。</td>
+        <td><span class="tag">不写代码也能改</span><span class="tag">前后台同步</span></td>
+      </tr>
+      <tr>
+        <td>05 细节收尾</td>
+        <td>版块顺序与间距、灰底搭配、下拉菜单与内容齐平 + 手机自适应。</td>
+        <td><span class="tag">追求协调</span><span class="tag">你来判断配色</span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ============ 6 条原则 ============ -->
+<div class="page-break">
+  <h2 class="sec"><span class="num">2</span>让工作量变小的 6 条原则</h2>
+  <div class="sec-rule"></div>
+  <p class="lead">下面每一条都来自这两天真实发生过的事。左边是"容易返工的说法"，右边是"更省事的说法"——并非批评，而是我们磨合出来的经验。</p>
+
+  <div class="principle">
+    <h3><span class="pnum">01</span>先说目的，再说怎么改</h3>
+    <p class="why">告诉我"为什么"和"想达到什么感觉"，具体怎么做可以交给我判断，往往比指定死板的参数更准。</p>
+    <div class="compare">
+      <div class="cmp bad"><span class="lbl">容易返工</span>"把这块背景改成浅灰色。"<br><span style="color:#8a6a63">只给执行动作，我不知道你要解决什么。</span></div>
+      <div class="cmp good"><span class="lbl">一次到位</span>"灰底看起来不协调，你根据整体判断搭配一下。"<br><span style="color:#5a7a70">给了目标 + 授权，我一次就能给出成套方案。</span></div>
+    </div>
+    <div class="takeaway"><b>要点：</b>一句"我想要的感觉" + 一句"你来判断"，胜过五个像素参数。</div>
+  </div>
+
+  <div class="principle">
+    <h3><span class="pnum">02</span>同类需求一次说完，别挤牙膏</h3>
+    <p class="why">这两天有两处是"先做一个版本、隔天再补一条"：规格表表头先说可改/合并/删除，之后又说默认填产品型号；下拉菜单先做出来，之后又说要更宽、和内容齐平、手机自适应。每一次补充都意味着重新改代码、迁移数据、重新上线。</p>
+    <div class="compare">
+      <div class="cmp bad"><span class="lbl">容易返工</span>"先做个下拉菜单。" → 第二天 → "再宽一点、和内容齐平、手机自适应。"</div>
+      <div class="cmp good"><span class="lbl">一次到位</span>"做一个下拉菜单：要和页面内容左右齐平、宽一点更大气、手机端要自适应。"</div>
+    </div>
+    <div class="takeaway"><b>要点：</b>动手前花 1 分钟想"这个东西理想的样子是什么"，把相关要求一口气说完。</div>
+  </div>
+
+  <div class="principle">
+    <h3><span class="pnum">03</span>方向性改动，越早说越省</h3>
+    <p class="why">最耗工作量的不是"加个字段"，而是"推翻重来"。这两天出现过几次方向反转：Overview 和 Applications 先绑一起、再拆开、再换位；规格表先做两列、再改多列；语言切换最初一度被理解为中文。结构层面的犹豫，成本远高于文案层面的调整。</p>
+    <div class="compare">
+      <div class="cmp bad"><span class="lbl">容易返工</span>"先按照 A 方案做。" → 做完 → "其实我想要 B。"</div>
+      <div class="cmp good"><span class="lbl">一次到位</span>"结构我还没定，我们先花两分钟确认一下版块顺序/展示形式，再动手。"</div>
+    </div>
+    <div class="takeaway"><b>要点：</b>凡涉及"版块顺序、数据结构、展示形式"，先确认方向再开工，比做完再推翻便宜得多。</div>
+  </div>
+</div>
+
+<div class="page-break">
+  <div class="principle">
+    <h3><span class="pnum">04</span>给参考，比给形容词更准</h3>
+    <p class="why">"大气一点""协调一点""精美一点"这类词，我只能凭经验猜。如果你有喜欢的网站、页面截图，或者"类似某某网站那种感觉"，直接发我，一句参考胜过十句形容。这次的 Products 大菜单是靠文字描述做出来的，如果当时有一张参考图，会更贴近你心里的预期。</p>
+    <div class="compare">
+      <div class="cmp bad"><span class="lbl">容易返工</span>"做得大气一点、好看一点。"</div>
+      <div class="cmp good"><span class="lbl">一次到位</span>"照这个网站的菜单感觉做（附截图/链接），但配色用我们站的深蓝 + 橙。"</div>
+    </div>
+    <div class="takeaway"><b>要点：</b>能截图就截图，能给链接就给链接；"参考 + 差异"是最省事的表达。</div>
+  </div>
+
+  <div class="principle">
+    <h3><span class="pnum">05</span>说清楚"要不要同步到别处"</h3>
+    <p class="why">很多改动不只影响一个地方。这两天你有一句话做得特别好——做自建分类时你说"并同步更新在网站上"，这一句让我把后台、前台筛选、详情页、首页徽章、下拉菜单一次性全改完。反过来，如果不说范围，容易改了这头漏了那头。</p>
+    <div class="compare">
+      <div class="cmp bad"><span class="lbl">容易返工</span>"加个新分类。"（做完发现列表页、首页、菜单都没更新）</div>
+      <div class="cmp good"><span class="lbl">一次到位</span>"加个新分类，并同步到网站所有用到分类的地方。"</div>
+    </div>
+    <div class="takeaway"><b>要点：</b>补一句"只改这里 / 还是全站同步"，我就能一次性覆盖到位。</div>
+  </div>
+
+  <div class="principle">
+    <h3><span class="pnum">06</span>验收时，说"哪里不对 + 想要什么方向"</h3>
+    <p class="why">指出问题的时候，如果能顺带给出想要的方向，我一次就能改对。最典型的一次：你说"产品图显小"，紧接着给出"以后上传透明底图、弱化按钮、用灰框当图框"——方向明确，调整一次到位。</p>
+    <div class="compare">
+      <div class="cmp bad"><span class="lbl">容易返工</span>"这个不好看，重做。"</div>
+      <div class="cmp good"><span class="lbl">一次到位</span>"图有点小，我想让图更大更突出，按钮弱化、让灰框本身充当图框。"</div>
+    </div>
+    <div class="takeaway"><b>要点：</b>负面反馈配上正向方向，返工轮次能从"三轮"降到"一轮"。</div>
+  </div>
+</div>
+
+<!-- ============ 模板 ============ -->
+<div class="page-break">
+  <h2 class="sec"><span class="num">3</span>一个可以照抄的需求模板</h2>
+  <div class="sec-rule"></div>
+  <p class="lead">不用每次都写全，按实际情况挑着填就行。哪怕只填前两行，也比一句话需求强很多。</p>
+
+  <div class="tpl">
+    <h3>需求填写模板</h3>
+    <div class="row"><div class="k">① 要解决什么</div><div class="v">现在的痛点 / 我想达到的目的（为什么改）</div></div>
+    <div class="row"><div class="k">② 想要的样子</div><div class="v">具体改成什么；最好附截图 / 参考网站 / "类似某某的感觉"</div></div>
+    <div class="row"><div class="k">③ 影响范围</div><div class="v">只改这一处，还是要同步到全站其他页面</div></div>
+    <div class="row"><div class="k">④ 优先与红线</div><div class="v">急不急；有没有"不能动"的地方（如现有配色、技术参数保持英文）</div></div>
+    <div class="note">示例：① 灰底看着乱 ② 数据版块统一白底、用细线分隔，参考 Apple 官网的干净感 ③ 详情页所有版块同步 ④ 不急；产品图和大菜单不要动。</div>
+  </div>
+
+  <h2 class="sec" style="margin-top:11mm"><span class="num">4</span>我们已经默认成立的约定</h2>
+  <div class="sec-rule"></div>
+  <p class="lead">这些是这两天已经定下来的规则，以后不用每次重复交代，我都默认遵守：</p>
+  <ul class="deals">
+    <li><b>内容尽量后台可编辑</b>——产品、文案、页眉页尾、分类都走 Sanity，不写代码就能改。</li>
+    <li><b>后台改完自动上线</b>——发布后自动触发网站重建，无需手动操作。</li>
+    <li><b>五语界面</b>——英 / 俄 / 阿拉伯 / 西 / 葡，阿拉伯语自动 RTL；<b>不做中文版</b>，产品技术参数一律保持英文。</li>
+    <li><b>详情页数据版块用白底 + 细分隔线</b>，Applications 作为收尾用浅底卡片，产品图透明底、灰框当图框、按钮弱化。</li>
+    <li><b>移动端必须自适应</b>——任何新组件都要考虑手机端表现，不是可选项。</li>
+    <li><b>自建分类前后台同步</b>——新增分类要同时出现在后台目录、前台筛选、详情页、首页和下拉菜单。</li>
+    <li><b>改完要验证上线</b>——每次交付都本地构建 + 线上核对，确认真实生效再结束。</li>
+  </ul>
+
+  <div class="ending">
+    <div class="big">说清 <span>目的</span>，给足 <span>参考</span>，一次讲完 <span>范围</span>。</div>
+    <div class="small">做到这三点，绝大多数需求都能一轮做对——这就是降低工作量的关键。</div>
+  </div>
+  <div class="footer-note">brillcamipc.com · 两天协作复盘 · 2026-12-11</div>
+</div>
+
+</body>
+</html>

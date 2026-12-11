@@ -44,7 +44,7 @@ export function CategorySelectInput(props: any) {
       { align: 'center', gap: 2, style: { marginBottom: 6 } },
       loading ? React.createElement(Spinner, { size: 1 }) : null,
       React.createElement(Text, { size: 1, muted: true },
-        '分类在 Content → Product categories 里新增 / 改名 / 排序'
+        '分类在 Content → Product categories 里新增 / 改名 / 排序。⚠ 在这里改完必须点右上角 Publish，网站才会更新；或直接用顶部 Move category 按钮（即时生效）。'
       )
     ),
     React.createElement(

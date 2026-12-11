@@ -136,7 +136,9 @@ export interface ProductDoc {
 
 // GROQ 取新旧图片字段；URL 解析统一交给 resolveImageUrl。
 // cpus 是指向 cpu 文档的 reference 数组，用 -> 解引用取回型号参数。
-const PRODUCTS_QUERY = `*[_type == "product"] | order(order asc) {
+// 关键：必须过滤草稿文档。否则同一产品会出现草稿+发布态两条记录，
+// 后台改了分类（草稿）而前台读发布态旧值，造成「后台生效、前台没变」。
+const PRODUCTS_QUERY = `*[_type == "product" && !(_id in path("drafts.**"))] | order(order asc) {
   "id": coalesce(slug.current, string::split(_id, "-")[1]),
   name, model, category, series, summary,
   features, specs, specTable, tags, featured, order, overview,
@@ -154,7 +156,7 @@ export async function getProductsFromSanity(): Promise<ProductDoc[] | null> {
   }
 }
 
-const CATEGORIES_QUERY = `*[_type == "category"] | order(order asc) {
+const CATEGORIES_QUERY = `*[_type == "category" && !(_id in path("drafts.**"))] | order(order asc) {
   _id, title, value, order, description, i18nKey
 }`;
 
