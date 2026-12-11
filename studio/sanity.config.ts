@@ -33,7 +33,7 @@ const locations = {
 
 export default defineConfig({
   name: 'brillcam-studio',
-  title: 'BrillCam IPC 内容管理',
+  title: 'BrillCam IPC Content Studio',
   projectId,
   dataset,
   plugins: [

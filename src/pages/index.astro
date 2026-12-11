@@ -26,17 +26,17 @@ const categoryLabels: Record<string, string> = {
   <section class="hero">
     <div class="wrap">
       <div>
-        <span class="eyebrow" style="color:#ff9a5c">Industrial computing, engineered to last</span>
-        <h1>Computing that works <span>where it matters.</span></h1>
-        <p>Fanless industrial PCs, panel computers and edge AI platforms built for automation, machine vision and the harshest factory environments.</p>
+        <span class="eyebrow" style="color:#ff9a5c" data-i18n="home.eyebrow">Industrial computing, engineered to last</span>
+        <h1><span data-i18n="home.h1a" style="color:inherit">Computing that works</span> <span data-i18n="home.h1b">where it matters.</span></h1>
+        <p data-i18n="home.lead">Fanless industrial PCs, panel computers and edge AI platforms built for automation, machine vision and the harshest factory environments.</p>
         <div class="hero-actions">
-          <a href="/products/" class="btn btn-primary">Explore products →</a>
-          <a href="/contact/" class="btn btn-ghost">Talk to an engineer</a>
+          <a href="/products/" class="btn btn-primary" data-i18n="home.explore">Explore products →</a>
+          <a href="/contact/" class="btn btn-ghost" data-i18n="home.talkEngineer">Talk to an engineer</a>
         </div>
         <div class="hero-stats">
-          <div><strong>120+</strong><span>product models</span></div>
-          <div><strong>2016</strong><span>brand founded</span></div>
-          <div><strong>30+</strong><span>countries served</span></div>
+          <div><strong>120+</strong><span data-i18n="home.statModels">product models</span></div>
+          <div><strong>2016</strong><span data-i18n="home.statFounded">brand founded</span></div>
+          <div><strong>30+</strong><span data-i18n="home.statCountries">countries served</span></div>
         </div>
       </div>
       <div class="hero-visual">
@@ -53,9 +53,9 @@ const categoryLabels: Record<string, string> = {
   <!-- Solutions -->
   <section class="section">
     <div class="wrap">
-      <span class="eyebrow">What we enable</span>
-      <h2 class="section-title">Solutions built around your application</h2>
-      <p class="section-lead">From a single embedded controller to a complete edge AI deployment, we provide the computing foundation and the engineering support to make it work.</p>
+      <span class="eyebrow" data-i18n="home.enableEyebrow">What we enable</span>
+      <h2 class="section-title" data-i18n="home.enableTitle">Solutions built around your application</h2>
+      <p class="section-lead" data-i18n="home.enableLead">From a single embedded controller to a complete edge AI deployment, we provide the computing foundation and the engineering support to make it work.</p>
       <div class="grid grid-4" style="margin-top:38px">
         {sortedSolutions.map(s => (
           <a href={`/solutions/${s.id}/`} class="sol-card">
@@ -66,7 +66,7 @@ const categoryLabels: Record<string, string> = {
             </div>
             <h3 class="card-title">{s.data.title}</h3>
             <p class="card-text">{s.data.summary}</p>
-            <span class="card-link">Learn more →</span>
+            <span class="card-link" data-i18n="common.learnMore">Learn more →</span>
           </a>
         ))}
       </div>
@@ -76,9 +76,9 @@ const categoryLabels: Record<string, string> = {
   <!-- Featured products -->
   <section class="section section-soft">
     <div class="wrap">
-      <span class="eyebrow">Featured hardware</span>
-      <h2 class="section-title">Popular industrial platforms</h2>
-      <p class="section-lead">A small selection from our catalogue of 120+ models — every one available with datasheets and OEM/ODM customization.</p>
+      <span class="eyebrow" data-i18n="home.featuredEyebrow">Featured hardware</span>
+      <h2 class="section-title" data-i18n="home.featuredTitle">Popular industrial platforms</h2>
+      <p class="section-lead" data-i18n="home.featuredLead">A small selection from our catalogue of 120+ models — every one available with datasheets and OEM/ODM customization.</p>
       <div class="grid grid-3" style="margin-top:38px">
         {featured.map(p => (
           <a href={`/products/${p.id}/`} class="product-card">
@@ -96,7 +96,7 @@ const categoryLabels: Record<string, string> = {
         ))}
       </div>
       <div style="text-align:center;margin-top:34px">
-        <a href="/products/" class="btn btn-outline">View all products →</a>
+        <a href="/products/" class="btn btn-outline" data-i18n="common.viewAll">View all products →</a>
       </div>
     </div>
   </section>
@@ -104,23 +104,23 @@ const categoryLabels: Record<string, string> = {
   <!-- Why us -->
   <section class="section">
     <div class="wrap">
-      <span class="eyebrow">Why TP-IPC</span>
-      <h2 class="section-title">Engineering you can count on</h2>
+      <span class="eyebrow" data-i18n="home.whyEyebrow">Why TP-IPC</span>
+      <h2 class="section-title" data-i18n="home.whyTitle">Engineering you can count on</h2>
       <div class="grid grid-3" style="margin-top:38px">
         <div class="feature-card">
           <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/></svg></div>
-          <h3 class="card-title">Built for harsh environments</h3>
-          <p class="card-text">Fanless, wide-temperature and IP-rated designs that keep running where standard PCs fail.</p>
+          <h3 class="card-title" data-i18n="home.f1Title">Built for harsh environments</h3>
+          <p class="card-text" data-i18n="home.f1Text">Fanless, wide-temperature and IP-rated designs that keep running where standard PCs fail.</p>
         </div>
         <div class="feature-card">
           <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
-          <h3 class="card-title">Long-term availability</h3>
-          <p class="card-text">Stable supply and lifecycle support so your deployment stays consistent for years.</p>
+          <h3 class="card-title" data-i18n="home.f2Title">Long-term availability</h3>
+          <p class="card-text" data-i18n="home.f2Text">Stable supply and lifecycle support so your deployment stays consistent for years.</p>
         </div>
         <div class="feature-card">
           <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 18V6h8a4 4 0 010 8H4M12 14l6 6"/></svg></div>
-          <h3 class="card-title">OEM/ODM customization</h3>
-          <p class="card-text">From configuration tweaks to fully custom hardware, we build to your project requirements.</p>
+          <h3 class="card-title" data-i18n="home.f3Title">OEM/ODM customization</h3>
+          <p class="card-text" data-i18n="home.f3Text">From configuration tweaks to fully custom hardware, we build to your project requirements.</p>
         </div>
       </div>
     </div>
@@ -130,10 +130,10 @@ const categoryLabels: Record<string, string> = {
   <section class="cta-band">
     <div class="wrap">
       <div>
-        <h2>Have a project in mind?</h2>
-        <p>Tell us your application, I/O needs and environment — our engineers will recommend a platform.</p>
+        <h2 data-i18n="home.ctaTitle">Have a project in mind?</h2>
+        <p data-i18n="home.ctaText">Tell us your application, I/O needs and environment — our engineers will recommend a platform.</p>
       </div>
-      <a href="/contact/" class="btn btn-primary">Send an enquiry →</a>
+      <a href="/contact/" class="btn btn-primary" data-i18n="home.ctaBtn">Send an enquiry →</a>
     </div>
   </section>
 </BaseLayout>

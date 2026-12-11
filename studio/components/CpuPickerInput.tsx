@@ -88,7 +88,7 @@ const miniBtn: React.CSSProperties = {
 };
 
 function labelOf(d: CpuDoc | undefined, fallback: string): string {
-  if (!d) return fallback + '（型号已删除）';
+  if (!d) return fallback + ' (deleted)';
   return d.model || fallback;
 }
 
@@ -119,7 +119,7 @@ export function CpuPickerInput(props: any) {
       })
       .catch((err: any) => {
         if (active) {
-          setLoadError(err?.message || '加载失败');
+          setLoadError(err?.message || 'Load failed');
           setLoading(false);
         }
       });
@@ -200,11 +200,11 @@ export function CpuPickerInput(props: any) {
     React.createElement(
       'div',
       { key: 'hdr', style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 } },
-      React.createElement('div', { style: sectionTitle }, '已选 CPU（顺序即前台表格顺序）'),
+      React.createElement('div', { style: sectionTitle }, 'Selected CPUs (order = site table order)'),
       React.createElement(
         'span',
         { style: { fontSize: 12, color: '#778' } },
-        `已选 ${current.length} 个 · 型号库共 ${library.length} 个`
+        `${current.length} selected · ${library.length} in library`
       )
     )
   );
@@ -216,23 +216,23 @@ export function CpuPickerInput(props: any) {
         React.createElement(
           'span',
           { key: 'chip-' + (item?._key || idx), style: chipStyle },
-          React.createElement('strong', null, labelOf(d, item?._ref || '未知型号')),
+          React.createElement('strong', null, labelOf(d, item?._ref || 'Unknown model')),
           subOf(d)
             ? React.createElement('span', { style: { color: '#5a7fb5' } }, subOf(d))
             : null,
           React.createElement(
             'button',
-            { type: 'button', disabled: idx === 0, onClick: () => move(item._key, -1), style: miniBtn, title: '上移' },
+            { type: 'button', disabled: idx === 0, onClick: () => move(item._key, -1), style: miniBtn, title: 'Move up' },
             '↑'
           ),
           React.createElement(
             'button',
-            { type: 'button', disabled: idx === current.length - 1, onClick: () => move(item._key, 1), style: miniBtn, title: '下移' },
+            { type: 'button', disabled: idx === current.length - 1, onClick: () => move(item._key, 1), style: miniBtn, title: 'Move down' },
             '↓'
           ),
           React.createElement(
             'button',
-            { type: 'button', onClick: () => removeByKey(item._key), style: { ...miniBtn, color: '#c62828' }, title: '移除' },
+            { type: 'button', onClick: () => removeByKey(item._key), style: { ...miniBtn, color: '#c62828' }, title: 'Remove' },
             '×'
           )
         )
@@ -243,7 +243,7 @@ export function CpuPickerInput(props: any) {
       React.createElement(
         'div',
         { key: 'emptysel', style: { fontSize: 12.5, color: '#889', fontStyle: 'italic', marginBottom: 10 } },
-        '还没选 CPU。用下方筛选找到型号后勾选即可。'
+        'No CPUs selected. Use the filters below to find and select models.'
       )
     );
   }
@@ -255,7 +255,7 @@ export function CpuPickerInput(props: any) {
     React.createElement(
       'div',
       { key: 'libtitle', style: sectionTitle },
-      '从型号库勾选（按品牌 / 世代 / 插槽筛选）'
+      'Select from the library (filter by brand / generation / socket)'
     )
   );
 
@@ -272,15 +272,15 @@ export function CpuPickerInput(props: any) {
     React.createElement(
       'div',
       { key: 'filters', style: filterGrid },
-      selectWithOptions('brand', brand, brands, setBrand, '全部品牌'),
-      selectWithOptions('generation', generation, generations, setGeneration, '全部世代'),
-      selectWithOptions('socket', socket, sockets, setSocket, '全部插槽'),
+      selectWithOptions('brand', brand, brands, setBrand, 'All brands'),
+      selectWithOptions('generation', generation, generations, setGeneration, 'All generations'),
+      selectWithOptions('socket', socket, sockets, setSocket, 'All sockets'),
       React.createElement('input', {
         key: 'kw',
         type: 'text',
         value: keyword,
         onChange: (e: React.ChangeEvent<HTMLInputElement>) => setKeyword(e.target.value),
-        placeholder: '搜索型号关键词…',
+        placeholder: 'Search model keyword...',
         style: selectStyle,
       })
     )
@@ -288,18 +288,18 @@ export function CpuPickerInput(props: any) {
 
   if (loading) {
     children.push(
-      React.createElement('div', { key: 'loading', style: { fontSize: 12.5, color: '#889' } }, '正在加载 CPU 型号库…')
+      React.createElement('div', { key: 'loading', style: { fontSize: 12.5, color: '#889' } }, 'Loading CPU library...')
     );
   } else if (loadError) {
     children.push(
-      React.createElement('div', { key: 'err', style: { fontSize: 12.5, color: '#c62828' } }, '加载型号库失败：' + loadError)
+      React.createElement('div', { key: 'err', style: { fontSize: 12.5, color: '#c62828' } }, 'Failed to load library: ' + loadError)
     );
   } else if (!library.length) {
     children.push(
       React.createElement(
         'div',
         { key: 'libempty', style: { fontSize: 12.5, color: '#889', lineHeight: 1.6 } },
-        '型号库还是空的。请先在左侧 Content → CPU 型号库 里新建型号，回到这里即可勾选。'
+        'The library is empty. First create models under Content → CPU Library, then come back to select them.'
       )
     );
   } else if (!filtered.length) {
@@ -307,7 +307,7 @@ export function CpuPickerInput(props: any) {
       React.createElement(
         'div',
         { key: 'nofilter', style: { fontSize: 12.5, color: '#889' } },
-        '没有符合筛选条件的型号，试试放宽条件或清空搜索。'
+        'No models match the filters. Try relaxing them or clearing the search.'
       )
     );
   } else {
@@ -333,12 +333,12 @@ export function CpuPickerInput(props: any) {
               React.createElement(
                 'div',
                 { style: { fontSize: 13, fontWeight: 600, color: '#223' } },
-                d.model || '（未命名型号）'
+                d.model || '(unnamed model)'
               ),
               React.createElement(
                 'div',
                 { style: { fontSize: 11.5, color: '#889', marginTop: 2 } },
-                [d.brand, d.generation, d.socket, d.cores, d.frequency, d.tdp].filter(Boolean).join(' · ') || '暂无参数'
+                [d.brand, d.generation, d.socket, d.cores, d.frequency, d.tdp].filter(Boolean).join(' · ') || 'No specs'
               )
             )
           );

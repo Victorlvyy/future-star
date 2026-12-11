@@ -128,11 +128,11 @@ export function MultiImageInput(props: any) {
       if (items.length) commit([...current, ...items]);
       setNotice(
         files.length > picked.length
-          ? `已添加 ${picked.length} 张；最多 ${MAX_IMAGES} 张，其余未添加。`
-          : `已添加 ${picked.length} 张。`
+          ? `${picked.length} added; max ${MAX_IMAGES}, the rest were skipped.`
+          : `${picked.length} added.`
       );
     } catch (err: any) {
-      setNotice('上传失败：' + (err?.message || '请重试'));
+      setNotice('Upload failed: ' + (err?.message || 'Please retry'));
     } finally {
       setBusy(false);
       if (fileRef.current) fileRef.current.value = '';
@@ -168,10 +168,10 @@ export function MultiImageInput(props: any) {
         },
       },
       busy
-        ? '上传中，请稍候…'
+        ? 'Uploading, please wait...'
         : remaining === 0
-          ? `已达到 ${MAX_IMAGES} 张上限`
-          : `一次上传多张图片（还可加 ${remaining} 张）`
+          ? `Max ${MAX_IMAGES} images reached`
+          : `Upload multiple images (${remaining} remaining)`
     ),
   ];
 
@@ -184,7 +184,7 @@ export function MultiImageInput(props: any) {
           style: {
             marginTop: 8,
             fontSize: 13,
-            color: notice.indexOf('失败') >= 0 ? '#c62828' : '#2e7d32',
+            color: notice.toLowerCase().indexOf('fail') >= 0 ? '#c62828' : '#2e7d32',
           },
         },
         notice
@@ -203,7 +203,7 @@ export function MultiImageInput(props: any) {
           { style: thumbBoxStyle },
           url
             ? React.createElement('img', { src: url, alt: '', style: thumbImgStyle })
-            : React.createElement('span', null, '无预览')
+            : React.createElement('span', null, 'No preview')
         ),
         React.createElement(
           'div',
@@ -211,12 +211,12 @@ export function MultiImageInput(props: any) {
           React.createElement(
             'div',
             { style: { fontSize: 12, color: '#667', marginBottom: 5 } },
-            `图片 ${idx + 1} / ${current.length}`
+            `Image ${idx + 1} / ${current.length}`
           ),
           React.createElement('input', {
             type: 'text',
             value: typeof item.alt === 'string' ? item.alt : '',
-            placeholder: 'Alt text（图片说明，选填）',
+            placeholder: 'Alt text (optional)',
             onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
               patchItem(item._key, { alt: e.target.value }),
             style: inputStyle,
@@ -227,17 +227,17 @@ export function MultiImageInput(props: any) {
             React.createElement(
               'button',
               { type: 'button', disabled: idx === 0, onClick: () => move(item._key, -1), style: miniBtn },
-              '↑ 上移'
+              '↑ Move up'
             ),
             React.createElement(
               'button',
               { type: 'button', disabled: idx === current.length - 1, onClick: () => move(item._key, 1), style: miniBtn },
-              '↓ 下移'
+              '↓ Move down'
             ),
             React.createElement(
               'button',
               { type: 'button', onClick: () => removeItem(item._key), style: { ...miniBtn, marginLeft: 'auto', color: '#c62828' } },
-              '删除'
+              'Delete'
             )
           )
         )
@@ -250,7 +250,7 @@ export function MultiImageInput(props: any) {
       React.createElement(
         'div',
         { key: 'empty', style: { marginTop: 10, fontSize: 13, color: '#778', fontStyle: 'italic' } },
-        '还没有详情图。点上方按钮一次上传多张，最多 6 张。'
+        'No detail images yet. Use the button above to upload multiple at once, up to 6.'
       )
     );
   }

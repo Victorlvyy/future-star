@@ -11,36 +11,36 @@ const source = await getContentSource();
         <a href="/" class="brand" style="color:#fff">
           <span>TP<b style="color:var(--accent)">-IPC</b></span>
         </a>
-        <p style="margin-top:16px">Industrial computing solutions for automation, AI and embedded systems. Fanless PCs, panel PCs and OEM/ODM customization.</p>
+        <p style="margin-top:16px" data-i18n="footer.desc">Industrial computing solutions for automation, AI and embedded systems. Fanless PCs, panel PCs and OEM/ODM customization.</p>
       </div>
       <div>
-        <h4>Products</h4>
-        <a href="/products/">All products</a>
-        <a href="/products/?category=embedded">Embedded PC</a>
-        <a href="/products/?category=panel-pc">Panel PC</a>
-        <a href="/products/?category=display">Industrial display</a>
-        <a href="/products/?category=edge-ai">Edge AI PC</a>
+        <h4 data-i18n="footer.products">Products</h4>
+        <a href="/products/" data-i18n="footer.allProducts">All products</a>
+        <a href="/products/?category=embedded" data-i18n="footer.embedded">Embedded PC</a>
+        <a href="/products/?category=panel-pc" data-i18n="footer.panel">Panel PC</a>
+        <a href="/products/?category=display" data-i18n="footer.display">Industrial display</a>
+        <a href="/products/?category=edge-ai" data-i18n="footer.edgeAi">Edge AI PC</a>
       </div>
       <div>
-        <h4>Resources</h4>
-        <a href="/downloads/">Datasheets & manuals</a>
-        <a href="/solutions/">Solutions</a>
-        <a href="/insights/">Insights</a>
-        <a href="/faq/">FAQ</a>
-        <a href="/contact/">Contact us</a>
+        <h4 data-i18n="footer.resources">Resources</h4>
+        <a href="/downloads/" data-i18n="footer.datasheets">Datasheets & manuals</a>
+        <a href="/solutions/" data-i18n="footer.solutions">Solutions</a>
+        <a href="/insights/" data-i18n="footer.insights">Insights</a>
+        <a href="/faq/" data-i18n="footer.faq">FAQ</a>
+        <a href="/contact/" data-i18n="footer.contact">Contact us</a>
       </div>
       <div>
-        <h4>Get in touch</h4>
+        <h4 data-i18n="footer.getInTouch">Get in touch</h4>
         <p>801, No.80 Dongjiang Avenue<br/>Shilong, Dongguan, Guangdong<br/>China 523326</p>
         <a href="mailto:info@tpipc.com">info@tpipc.com</a>
         <a href="tel:+8613790445523">+86 137 9044 5523</a>
-        <p style="margin-top:10px;color:#7e93aa">WhatsApp · Skype · Telegram</p>
+        <p style="margin-top:10px;color:#7e93aa" data-i18n="footer.im">WhatsApp · Skype · Telegram</p>
       </div>
     </div>
     <div class="footer-bottom">
       <div class="wrap" style="padding:0">
-        <span>© {year} Dongguan City Tuolang Industrial Equipment Co., Ltd. All rights reserved.</span>
-        <span>Built with Astro · Content: {source === 'sanity' ? 'Sanity CMS' : 'Markdown files'}</span>
+        <span>© {year} Dongguan City Tuolang Industrial Equipment Co., Ltd. <span data-i18n="footer.rights">All rights reserved.</span></span>
+        <span><span data-i18n="footer.built">Built with Astro · Content:</span> {source === 'sanity' ? 'Sanity CMS' : 'Markdown files'}</span>
       </div>
     </div>
   </div>

@@ -104,8 +104,8 @@ export function SpecsInput(props: any) {
           letterSpacing: '.05em',
         },
       },
-      React.createElement('span', null, 'Label（项目）'),
-      React.createElement('span', null, 'Value（参数）'),
+      React.createElement('span', null, 'Label'),
+      React.createElement('span', null, 'Value'),
       React.createElement('span', null, '')
     )
   );
@@ -127,23 +127,23 @@ export function SpecsInput(props: any) {
         React.createElement('input', {
           type: 'text',
           value: item.label || '',
-          placeholder: '例如 CPU',
+          placeholder: 'e.g. CPU',
           onChange: (e: React.ChangeEvent<HTMLInputElement>) => patch(item._key, 'label', e.target.value),
           style: cellInput,
         }),
         React.createElement('input', {
           type: 'text',
           value: item.value || '',
-          placeholder: '例如 Intel Core i7',
+          placeholder: 'e.g. Intel Core i7',
           onChange: (e: React.ChangeEvent<HTMLInputElement>) => patch(item._key, 'value', e.target.value),
           style: cellInput,
         }),
         React.createElement(
           'div',
           { style: { display: 'flex', gap: 4 } },
-          React.createElement('button', { type: 'button', disabled: idx === 0, onClick: () => move(item._key, -1), style: miniBtn, title: '上移' }, '↑'),
-          React.createElement('button', { type: 'button', disabled: idx === current.length - 1, onClick: () => move(item._key, 1), style: miniBtn, title: '下移' }, '↓'),
-          React.createElement('button', { type: 'button', onClick: () => remove(item._key), style: { ...miniBtn, color: '#c62828' }, title: '删除' }, '×')
+          React.createElement('button', { type: 'button', disabled: idx === 0, onClick: () => move(item._key, -1), style: miniBtn, title: 'Move up' }, '↑'),
+          React.createElement('button', { type: 'button', disabled: idx === current.length - 1, onClick: () => move(item._key, 1), style: miniBtn, title: 'Move down' }, '↓'),
+          React.createElement('button', { type: 'button', onClick: () => remove(item._key), style: { ...miniBtn, color: '#c62828' }, title: 'Delete' }, '×')
         )
       )
     );
@@ -154,7 +154,7 @@ export function SpecsInput(props: any) {
       React.createElement(
         'div',
         { key: 'empty', style: { fontSize: 13, color: '#889', fontStyle: 'italic', margin: '6px 0 10px' } },
-        '还没有规格项。点「添加一行」，或从 Excel 复制两列直接粘贴到下面的框。'
+        'No specs yet. Click Add row, or paste two columns from Excel into the box below.'
       )
     );
   }
@@ -175,7 +175,7 @@ export function SpecsInput(props: any) {
             fontWeight: 600, fontSize: 13,
           },
         },
-        '+ 添加一行'
+        '+ Add row'
       )
     )
   );
@@ -188,16 +188,16 @@ export function SpecsInput(props: any) {
       React.createElement(
         'div',
         { style: { fontSize: 12, color: '#556', marginBottom: 6, fontWeight: 600 } },
-        '从 Excel 批量粘贴'
+        'Bulk paste from Excel'
       ),
       React.createElement(
         'div',
         { style: { fontSize: 12, color: '#889', marginBottom: 8, lineHeight: 1.5 } },
-        '在 Excel 里选中两列（第一列项目名、第二列参数）复制，点下面的框按 Ctrl+V 粘贴，会自动按行拆成多条。'
+        'Select two columns in Excel (label, value), copy, then click the box below and press Ctrl+V. Rows are split automatically.'
       ),
       React.createElement('textarea', {
         rows: 3,
-        placeholder: '在此粘贴（或直接 typing 不生效，请用粘贴）…',
+        placeholder: 'Paste here...',
         onPaste,
         style: { ...cellInput, resize: 'vertical', background: '#fff' },
       })

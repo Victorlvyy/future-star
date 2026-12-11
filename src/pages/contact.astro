@@ -9,35 +9,35 @@ const formEndpoint = `https://formsubmit.co/ajax/${formEmail}`;
 <BaseLayout title="Contact TP-IPC | Get a Quote" description="Contact TP-IPC for industrial PC quotes, technical support and OEM/ODM customization.">
   <section class="section">
     <div class="wrap">
-      <span class="eyebrow">Get in touch</span>
-      <h1 class="section-title">Tell us about your project</h1>
-      <p class="section-lead">Share your application scenario, requirements or customization needs. Our engineering and sales team will respond with technical support and solution recommendations.</p>
+      <span class="eyebrow" data-i18n="contact.eyebrow">Get in touch</span>
+      <h1 class="section-title" data-i18n="contact.title">Tell us about your project</h1>
+      <p class="section-lead" data-i18n="contact.lead">Share your application scenario, requirements or customization needs. Our engineering and sales team will respond with technical support and solution recommendations.</p>
 
       <div class="detail-grid" style="margin-top:40px">
         <div>
           <ul class="contact-info" style="list-style:none;padding:0">
             <li>
               <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div>
-              <div><strong style="display:block">Email</strong><a href="mailto:info@tpipc.com" style="color:var(--accent)">info@tpipc.com</a></div>
+              <div><strong style="display:block" data-i18n="contact.email">Email</strong><a href="mailto:info@tpipc.com" style="color:var(--accent)">info@tpipc.com</a></div>
             </li>
             <li>
               <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.9v3a2 2 0 01-2.2 2A19.8 19.8 0 013 5.2 2 2 0 015 3h3a2 2 0 012 1.7c.1.9.4 1.8.7 2.6a2 2 0 01-.5 2.1L9 10.8a16 16 0 006 6l1.4-1.2a2 2 0 012.1-.5c.8.3 1.7.6 2.6.7A2 2 0 0122 16.9z"/></svg></div>
-              <div><strong style="display:block">Phone / WhatsApp</strong><a href="tel:+8613790445523" style="color:var(--accent)">+86 137 9044 5523</a><div style="font-size:12px;color:var(--ink-mute)">Also Skype & Telegram</div></div>
+              <div><strong style="display:block" data-i18n="contact.phone">Phone / WhatsApp</strong><a href="tel:+8613790445523" style="color:var(--accent)">+86 137 9044 5523</a><div style="font-size:12px;color:var(--ink-mute)" data-i18n="contact.also">Also Skype & Telegram</div></div>
             </li>
             <li>
               <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
-              <div><strong style="display:block">Address</strong>801, No.80 Dongjiang Avenue<br/>Shilong Town, Dongguan City<br/>Guangdong, China 523326</div>
+              <div><strong style="display:block" data-i18n="contact.address">Address</strong>801, No.80 Dongjiang Avenue<br/>Shilong Town, Dongguan City<br/>Guangdong, China 523326</div>
             </li>
           </ul>
         </div>
 
         <form class="form-card" id="enquiry-form" data-endpoint={formEndpoint}>
-          <div class="field"><label for="name">Name *</label><input id="name" name="name" required placeholder="Your name" /></div>
-          <div class="field"><label for="email">Email *</label><input id="email" name="email" type="email" required placeholder="you@company.com" /></div>
-          <div class="field"><label for="message">Message *</label><textarea id="message" name="message" required placeholder="Application scenario, I/O requirements, quantity, customization needs..."></textarea></div>
+          <div class="field"><label for="name" data-i18n="contact.name">Name *</label><input id="name" name="name" required placeholder="Your name" data-i18n-attr="placeholder:contact.namePh" /></div>
+          <div class="field"><label for="email" data-i18n="contact.email">Email *</label><input id="email" name="email" type="email" required placeholder="you@company.com" data-i18n-attr="placeholder:contact.emailPh" /></div>
+          <div class="field"><label for="message" data-i18n="contact.message">Message *</label><textarea id="message" name="message" required placeholder="Application scenario, I/O requirements, quantity, customization needs..." data-i18n-attr="placeholder:contact.messagePh"></textarea></div>
           <!-- 反垃圾 honeypot：真实用户看不到，机器人会填 -->
           <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" aria-hidden="true" />
-          <button type="submit" class="btn btn-primary" id="submit-btn">Send message →</button>
+          <button type="submit" class="btn btn-primary" id="submit-btn" data-i18n="contact.send">Send message →</button>
           <p id="form-status" role="status" aria-live="polite" style="margin-top:14px;font-size:13px;color:var(--ink-mute)"></p>
         </form>
       </div>
@@ -56,8 +56,9 @@ const formEndpoint = `https://formsubmit.co/ajax/${formEmail}`;
       const message = (document.getElementById('message') as HTMLTextAreaElement).value.trim();
       const honey = (form.querySelector('[name="_honey"]') as HTMLInputElement).value;
 
+      const t = (key: string, en: string) => (window as any).ti18n(key, en);
       if (!name || !email || !message) {
-        status.textContent = 'Please fill in all required fields.';
+        status.textContent = t('contact.required', 'Please fill in all required fields.');
         status.style.color = '#c0392b';
         return;
       }
@@ -65,7 +66,7 @@ const formEndpoint = `https://formsubmit.co/ajax/${formEmail}`;
       if (honey) return;
 
       btn.disabled = true;
-      btn.textContent = 'Sending…';
+      btn.textContent = t('contact.sending', 'Sending…');
       status.textContent = '';
 
       try {
@@ -82,22 +83,22 @@ const formEndpoint = `https://formsubmit.co/ajax/${formEmail}`;
         });
         const data = await res.json().catch(() => ({}));
         if (res.ok && (data.success === true || data.success === 'true')) {
-          status.textContent = '✓ Thank you! Your message has been sent. We will get back to you soon.';
+          status.textContent = t('contact.thanks', '✓ Thank you! Your message has been sent. We will get back to you soon.');
           status.style.color = '#1e8449';
           form.reset();
         } else if (/activation/i.test(data.message || '')) {
-          // FormSubmit 首次使用需邮箱激活（用户会收到确认邮件）
+          // FormSubmit 首次使用需邮箱激活；此提示保留英文（含具体邮箱地址）
           status.innerHTML = 'Almost there — please check <strong>victor.yuanping@qq.com</strong> for the activation email and click the link. After that, resend your message.';
           status.style.color = '#b9770e';
         } else {
           throw new Error(data.message || 'Unexpected response');
         }
       } catch (err) {
-        status.innerHTML = 'Sorry, sending failed. Please email us directly at <a href="mailto:info@tpipc.com" style="color:var(--accent)">info@tpipc.com</a>.';
+        status.textContent = t('contact.failed', 'Sorry, sending failed. Please email us directly at info@tpipc.com.');
         status.style.color = '#c0392b';
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Send message →';
+        btn.textContent = t('contact.send', 'Send message →');
       }
     });
   </script>

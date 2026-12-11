@@ -17,9 +17,9 @@ const groups = Object.keys(labelFor).map(key => ({
 <BaseLayout title="Downloads | TP-IPC" description="Download datasheets and manuals for TP-IPC industrial PCs, panel PCs, displays and edge AI platforms.">
   <section class="section">
     <div class="wrap">
-      <span class="eyebrow">Resources</span>
-      <h1 class="section-title">Datasheets & manuals</h1>
-      <p class="section-lead">Official product datasheets for engineers, system integrators and machine builders. Select a model to download its specification sheet.</p>
+      <span class="eyebrow" data-i18n="downloads.eyebrow">Resources</span>
+      <h1 class="section-title" data-i18n="downloads.title">Datasheets & manuals</h1>
+      <p class="section-lead" data-i18n="downloads.lead">Official product datasheets for engineers, system integrators and machine builders. Select a model to download its specification sheet.</p>
 
       <div style="margin-top:40px">
         {groups.map(g => (
@@ -31,7 +31,7 @@ const groups = Object.keys(labelFor).map(key => ({
                   <a href={p.data.datasheet!} download>{p.data.model}</a>
                   <div style="font-size:12.5px;color:var(--ink-soft);margin-top:2px">{p.data.title}</div>
                 </div>
-                <span class="download-type">PDF · Datasheet</span>
+                <span class="download-type" data-i18n="downloads.pdf">PDF · Datasheet</span>
               </div>
             ))}
           </div>

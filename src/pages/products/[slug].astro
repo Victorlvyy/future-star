@@ -24,7 +24,7 @@ const labelFor: Record<string, string> = {
   <section class="section detail" style="padding-bottom:40px">
     <div class="wrap detail-wrap">
       <div class="breadcrumb">
-        <a href="/">Home</a> / <a href="/products/">Products</a> / {product.data.series} / <strong>{product.data.model}</strong>
+        <a href="/" data-i18n="common.home">Home</a> / <a href="/products/" data-i18n="common.products">Products</a> / {product.data.series} / <strong>{product.data.model}</strong>
       </div>
       <div class="detail-grid">
         <div class="detail-visual">
@@ -40,15 +40,15 @@ const labelFor: Record<string, string> = {
           <h1>{product.data.title}</h1>
           <p class="lead">{product.data.summary}</p>
 
-          <h3 style="font-size:17px;margin-top:24px">Key features</h3>
+          <h3 style="font-size:17px;margin-top:24px" data-i18n="detail.keyFeatures">Key features</h3>
           <ul class="feature-list">
             {product.data.features.map((f: string) => <li>{f}</li>)}
           </ul>
 
           <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:22px">
-            <a href="/contact/" class="btn btn-primary">Request a quote →</a>
+            <a href="/contact/" class="btn btn-primary" data-i18n="common.requestQuote">Request a quote →</a>
             {product.data.datasheet && (
-              <a href={product.data.datasheet} class="btn btn-outline" download>Download datasheet ↓</a>
+              <a href={product.data.datasheet} class="btn btn-outline" download data-i18n="common.downloadDatasheet">Download datasheet ↓</a>
             )}
           </div>
 
@@ -61,10 +61,10 @@ const labelFor: Record<string, string> = {
   {product.data.specs.length > 0 && (
     <section class="section specs-section">
       <div class="wrap detail-wrap">
-        <span class="eyebrow">Technical data</span>
-        <h2 style="font-size:26px;margin-bottom:8px">Specifications</h2>
+        <span class="eyebrow" data-i18n="common.technicalData">Technical data</span>
+        <h2 style="font-size:26px;margin-bottom:8px" data-i18n="detail.specTitle">Specifications</h2>
         <p style="color:var(--ink-soft);font-size:14px;margin-bottom:26px">
-          Detailed specifications for {product.data.model}.
+          <span data-i18n="detail.specLead" data-i18n-n={product.data.model}>Detailed specifications for {product.data.model}.</span>
         </p>
         <table class="spec-table spec-table-wide">
           <tbody>
@@ -80,33 +80,31 @@ const labelFor: Record<string, string> = {
   {product.data.cpus.length > 0 && (
     <section class="section cpu-section">
       <div class="wrap detail-wrap">
-        <span class="eyebrow">Processor options</span>
-        <h2 style="font-size:26px;margin-bottom:8px">Supported CPUs</h2>
+        <span class="eyebrow" data-i18n="detail.cpuEyebrow">Processor options</span>
+        <h2 style="font-size:26px;margin-bottom:8px" data-i18n="detail.cpuTitle">Supported CPUs</h2>
         <p style="color:var(--ink-soft);font-size:14px;margin-bottom:26px">
-          Available CPU configurations for {product.data.model}. Contact us for availability and customization.
+          <span data-i18n="detail.cpuLead" data-i18n-n={product.data.model}>Available CPU configurations for {product.data.model}. Contact us for availability and customization.</span>
         </p>
         <div class="cpu-table-wrap">
           <table class="cpu-table">
             <thead>
               <tr>
-                <th>Model</th>
-                <th>Brand</th>
-                <th>Generation</th>
-                <th>Socket</th>
-                <th>Cores / Threads</th>
-                <th>Frequency</th>
-                <th>TDP</th>
+                <th data-i18n="cpu.model">Model</th>
+                <th data-i18n="cpu.architecture">Architecture</th>
+                <th data-i18n="cpu.cores">Cores / Threads</th>
+                <th data-i18n="cpu.frequency">Frequency</th>
+                <th data-i18n="cpu.graphics">Integrated Graphics</th>
+                <th data-i18n="cpu.tdp">TDP</th>
               </tr>
             </thead>
             <tbody>
               {product.data.cpus.map((c: any) => (
                 <tr>
                   <td class="cpu-model">{c.model}</td>
-                  <td>{c.brand || '—'}</td>
-                  <td>{c.generation || '—'}</td>
-                  <td>{c.socket || '—'}</td>
+                  <td>{c.architecture || '—'}</td>
                   <td>{c.cores || '—'}</td>
                   <td>{c.frequency || '—'}</td>
+                  <td>{c.graphics || '—'}</td>
                   <td>{c.tdp || '—'}</td>
                 </tr>
               ))}
@@ -132,10 +130,10 @@ const labelFor: Record<string, string> = {
   <section class="cta-band">
     <div class="wrap">
       <div>
-        <h2>Need a different configuration?</h2>
-        <p>We offer OEM/ODM customization on most platforms. Tell us what you need.</p>
+        <h2 data-i18n="detail.ctaTitle">Need a different configuration?</h2>
+        <p data-i18n="detail.ctaText">We offer OEM/ODM customization on most platforms. Tell us what you need.</p>
       </div>
-      <a href="/contact/" class="btn btn-primary">Contact our team →</a>
+      <a href="/contact/" class="btn btn-primary" data-i18n="detail.ctaBtn">Contact our team →</a>
     </div>
   </section>
 </BaseLayout>

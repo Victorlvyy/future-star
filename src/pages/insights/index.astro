@@ -10,9 +10,9 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month:
 <BaseLayout title="Insights | TP-IPC" description="Articles and guides on industrial computing, edge AI and fanless PC selection.">
   <section class="section">
     <div class="wrap">
-      <span class="eyebrow">Blog</span>
-      <h1 class="section-title">Insights & guides</h1>
-      <p class="section-lead">Practical writing on edge AI, industrial computing and choosing hardware for demanding environments.</p>
+      <span class="eyebrow" data-i18n="insights.eyebrow">Blog</span>
+      <h1 class="section-title" data-i18n="insights.title">Insights & guides</h1>
+      <p class="section-lead" data-i18n="insights.lead">Practical writing on edge AI, industrial computing and choosing hardware for demanding environments.</p>
       <div class="grid grid-2" style="margin-top:40px">
         {rendered.map(({ meta, Content }) => (
           <article class="post-card">

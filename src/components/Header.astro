@@ -1,20 +1,21 @@
 ---
+import { LANGUAGES } from '../lib/i18n';
 const path = Astro.url.pathname;
 const links = [
-  { href: '/', label: 'Home' },
-  { href: '/products/', label: 'Products' },
-  { href: '/solutions/', label: 'Solutions' },
-  { href: '/downloads/', label: 'Downloads' },
-  { href: '/insights/', label: 'Insights' },
-  { href: '/faq/', label: 'FAQ' },
-  { href: '/contact/', label: 'Contact' },
+  { href: '/', label: 'Home', key: 'nav.home' },
+  { href: '/products/', label: 'Products', key: 'nav.products' },
+  { href: '/solutions/', label: 'Solutions', key: 'nav.solutions' },
+  { href: '/downloads/', label: 'Downloads', key: 'nav.downloads' },
+  { href: '/insights/', label: 'Insights', key: 'nav.insights' },
+  { href: '/faq/', label: 'FAQ', key: 'nav.faq' },
+  { href: '/contact/', label: 'Contact', key: 'nav.contact' },
 ];
 const isActive = (href: string) => href === '/' ? path === '/' : path.startsWith(href);
 ---
 
 <div class="topbar">
   <div class="wrap">
-    <span>Reliable Industrial Computing · Fanless · Edge AI · OEM/ODM</span>
+    <span data-i18n="topbar.tagline">Reliable Industrial Computing · Fanless · Edge AI · OEM/ODM</span>
     <span><a href="mailto:info@tpipc.com">info@tpipc.com</a> &nbsp;·&nbsp; +86 137 9044 5523</span>
   </div>
 </div>
@@ -25,12 +26,17 @@ const isActive = (href: string) => href === '/' ? path === '/' : path.startsWith
       <a href="/" class="brand">
         <span>TP<b>-IPC</b></span>
       </a>
-      <button class="nav-toggle" aria-label="Toggle menu" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
+      <button class="nav-toggle" aria-label="Toggle menu" data-i18n-attr="aria-label:nav.toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
       <div class="nav-links">
         {links.map(l => (
-          <a href={l.href} class={isActive(l.href) ? 'active' : ''}>{l.label}</a>
+          <a href={l.href} class={isActive(l.href) ? 'active' : ''} data-i18n={l.key}>{l.label}</a>
         ))}
-        <a href="/contact/" class="nav-cta">Get a quote</a>
+        <a href="/contact/" class="nav-cta" data-i18n="nav.quote">Get a quote</a>
+        <div class="lang-switcher">
+          <select class="lang-select" aria-label="Language" title="Language">
+            {LANGUAGES.map(l => <option value={l.code}>{l.native}</option>)}
+          </select>
+        </div>
       </div>
     </nav>
   </div>

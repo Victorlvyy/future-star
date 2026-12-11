@@ -5,13 +5,13 @@ import { getProducts } from '../../lib/content';
 
 const products = (await getProducts()).sort((a, b) => a.data.order - b.data.order);
 
-const categories: { key: string; label: string }[] = [
-  { key: 'all', label: 'All products' },
-  { key: 'embedded', label: 'Embedded PC' },
-  { key: 'panel-pc', label: 'Panel PC' },
-  { key: 'display', label: 'Industrial Display' },
-  { key: 'rackmount', label: 'Rackmount IPC' },
-  { key: 'edge-ai', label: 'Edge AI PC' },
+const categories: { key: string; label: string; i18n: string }[] = [
+  { key: 'all', label: 'All products', i18n: 'products.all' },
+  { key: 'embedded', label: 'Embedded PC', i18n: 'cat.embedded' },
+  { key: 'panel-pc', label: 'Panel PC', i18n: 'cat.panel-pc' },
+  { key: 'display', label: 'Industrial Display', i18n: 'cat.display' },
+  { key: 'rackmount', label: 'Rackmount IPC', i18n: 'cat.rackmount' },
+  { key: 'edge-ai', label: 'Edge AI PC', i18n: 'cat.edge-ai' },
 ];
 const labelFor = (key: string) => categories.find(c => c.key === key)?.label ?? key;
 ---
@@ -19,9 +19,9 @@ const labelFor = (key: string) => categories.find(c => c.key === key)?.label ?? 
 <BaseLayout title="Industrial PC Products | TP-IPC" description="Browse fanless embedded PCs, panel PCs, industrial displays, rackmount and edge AI computers. Filter by category and download datasheets.">
   <section class="section" style="padding-bottom:0">
     <div class="wrap">
-      <span class="eyebrow">Catalogue</span>
-      <h1 class="section-title">Industrial computing products</h1>
-      <p class="section-lead">Explore our range of rugged platforms. Filter by category to find the right fit for your application.</p>
+      <span class="eyebrow" data-i18n="products.catalog">Catalogue</span>
+      <h1 class="section-title" data-i18n="products.title">Industrial computing products</h1>
+      <p class="section-lead" data-i18n="products.lead">Explore our range of rugged platforms. Filter by category to find the right fit for your application.</p>
     </div>
   </section>
 
@@ -29,10 +29,10 @@ const labelFor = (key: string) => categories.find(c => c.key === key)?.label ?? 
     <div class="wrap">
       <div class="filters" id="filters">
         {categories.map(c => (
-          <button class="filter-btn" data-filter={c.key}>{c.label}</button>
+          <button class="filter-btn" data-filter={c.key} data-i18n={c.i18n}>{c.label}</button>
         ))}
       </div>
-      <p class="count-note" id="count-note">Showing {products.length} products</p>
+      <p class="count-note" id="count-note" data-i18n="products.count" data-i18n-n={String(products.length)}>Showing {products.length} products</p>
 
       <div class="grid grid-3" id="product-grid">
         {products.map(p => (
@@ -68,7 +68,14 @@ const labelFor = (key: string) => categories.find(c => c.key === key)?.label ?? 
         if (match) count++;
       });
       buttons.forEach(b => b.classList.toggle('active', b.dataset.filter === filter));
-      note.textContent = `Showing ${count} product${count === 1 ? '' : 's'}`;
+      // 更新数量占位符；当前为英文则直接写英文，非英文则交给 i18n 运行时按字典渲染
+      note.setAttribute('data-i18n-n', String(count));
+      const lang = document.documentElement.lang || 'en';
+      if (lang === 'en') {
+        note.textContent = `Showing ${count} product${count === 1 ? '' : 's'}`;
+      } else {
+        (window as any).refreshI18n?.();
+      }
     }
 
     buttons.forEach(b => b.addEventListener('click', () => {

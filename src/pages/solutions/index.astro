@@ -9,9 +9,9 @@ const rendered = await Promise.all(solutions.map(async s => ({ meta: s, Content:
 <BaseLayout title="Industrial Computing Solutions | TP-IPC" description="Edge AI, machine vision, industrial automation and intelligent transportation solutions powered by TP-IPC industrial computers.">
   <section class="section" style="padding-bottom:0">
     <div class="wrap">
-      <span class="eyebrow">Applications</span>
-      <h1 class="section-title">Solutions powered by our computing platforms</h1>
-      <p class="section-lead">We work with system integrators and machine builders to deliver complete computing solutions — from hardware selection to deployment and lifecycle support.</p>
+      <span class="eyebrow" data-i18n="solutions.eyebrow">Applications</span>
+      <h1 class="section-title" data-i18n="solutions.title">Solutions powered by our computing platforms</h1>
+      <p class="section-lead" data-i18n="solutions.lead">We work with system integrators and machine builders to deliver complete computing solutions — from hardware selection to deployment and lifecycle support.</p>
     </div>
   </section>
 
@@ -27,7 +27,7 @@ const rendered = await Promise.all(solutions.map(async s => ({ meta: s, Content:
               <h2 style="font-size:23px">{meta.data.title}</h2>
               <p style="color:var(--ink-soft);font-size:15px">{meta.data.summary}</p>
               <div style="font-size:14px;color:var(--ink-soft)"><Content /></div>
-              <a href="/contact/" class="card-link">Discuss this solution →</a>
+              <a href="/contact/" class="card-link" data-i18n="solutions.discuss">Discuss this solution →</a>
             </div>
           </div>
         </article>

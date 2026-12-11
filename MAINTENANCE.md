@@ -104,13 +104,19 @@ PDF 和图片一样，**存在 Sanity 资产库**。目前 18 个产品里有 11
 
 **两步走：**
 
-1. **先在型号库建型号**：Studio 左侧 Content → **CPU 型号库** → 新建。每个型号填：型号名（如 `Core i5-12400`）、品牌（Intel/AMD/ARM/NVIDIA）、世代（如 `12th Gen`）、插槽（如 `LGA1700`）、核心/线程、频率、TDP、排序号。品牌/世代/插槽是后台筛选维度，尽量填准。
-2. **在产品里勾选**：打开产品 → **Supported CPUs** 字段 → 用上方的「品牌 / 世代 / 插槽」下拉和关键词框筛出想要的型号 → 勾选复选框即加入。已选型号以芯片形式显示在上方，带「↑ / ↓ / ×」可排序或移除，**顺序就是前台表格的顺序**。Publish 后网站自动重建上线。
+1. **先在型号库建型号**：Studio 左侧 Content → **CPU Library** → 新建。每个型号填：
+   - **Model**：带品牌商标的完整名，如 `Intel® Core™ i5-12400`、`Intel® Core™ Ultra 5 125H`（前台表格第一列直接显示这个）；
+   - **Architecture**：微架构代号，如 `Alder Lake` / `Raptor Lake` / `Meteor Lake` / `Jasper Lake`；
+   - **Integrated Graphics**：核显型号，如 `Intel UHD Graphics 730` / `Intel Arc Graphics (8 Xe-cores)`，无核显填 `—`；
+   - **Cores / Threads**、**Frequency**、**TDP**、**Sort order**；
+   - 下方的 **Brand / Generation / Socket** 只用于后台筛选勾选，前台表格不显示。
+2. **在产品里勾选**：打开产品 → **Supported CPUs** 字段 → 用品牌/世代/插槽下拉和关键词框筛出型号 → 勾选加入。已选型号以芯片形式显示在上方，带 ↑ / ↓ / × 排序或移除，**顺序就是前台表格顺序**。Publish 后网站自动重建上线。
 
-- 目前已建 **38 个种子型号**（6–14 代 Core、Celeron、Pentium、Core Ultra、Jetson 等），并按原规格文本给 14 个产品做了初始关联。参数是行业常见值，**请以实际配置为准，在 Studio 里随时改**。
-- 型号库是共享的：一个型号建一次，可给任意多个产品勾选，不用重复录入。
-- 想批量新增型号，可跑 `node scripts/import-cpus.mjs`（改脚本里的 `SEED_CPUS` 数组即可，幂等，按型号名去重）。
-- 表格列多时可在页面上横向滚动；型号未填的参数显示「—」。
+- 前台表格共 **6 列**：Model（含品牌）/ Architecture / Cores · Threads / Frequency / Integrated Graphics / TDP。原先的 Brand、Generation、Socket 三列已移除（品牌并入型号名）。
+- 目前已建 **38 个型号**（6–14 代 Core、Celeron、Pentium、Core Ultra、Jetson 等），架构代号和核显型号按行业公开规格填写，**请以实际配置为准，在 Studio 里随时改**。
+- 型号库是共享的：一个型号建一次，可给任意多个产品勾选。
+- 批量脚本：`node scripts/import-cpus.mjs` 新建型号；`node scripts/upgrade-cpus.mjs` 用于把旧格式型号升级为「带品牌 + 架构 + 核显」的新格式（幂等，按旧型号名匹配）。两个脚本都支持 `--dry` 预览。
+- 表格列多时可在页面上横向滚动；未填的参数显示「—」。
 
 ---
 
@@ -144,6 +150,23 @@ Studio 左侧现在多了一个 **Presentation** 版块。它的作用是把线�
 - 目前**没有**接草稿实时预览和"点网页文字直接改字段"——那需要网站前端额外改造（Cloudflare Worker 草稿模式 + visual editing 接入）。现在看到的是线上已发布的页面。
 
 > 另：Sanity 的 **Media Library** 是付费附加模块，只在 Enterprise 套餐里以 add-on 形式提供，官网没有公开单价，需要联系销售。目前项目的图片/PDF 用 Studio 原生资产字段上传，功能不受影响。
+
+---
+
+## 六·补、多语言切换（英 / 俄 / 阿拉伯 / 西 / 葡）
+
+网站页眉右侧有一个语言下拉框，访客可切换 **English / Русский / العربية / Español / Português**。选择会记在浏览器 localStorage，下次访问自动保留；阿拉伯语会自动切成从右到左（RTL）布局。
+
+**翻译范围**：只翻译网站界面文字（导航、按钮、栏目标题、FAQ、表单提示、页脚等）。**产品型号、规格参数、CPU 参数、产品正文保持英文**——工业规格翻译反而容易失准，这也是外贸站的通行做法。
+
+**日常维护**：
+- 所有译文集中在一个文件：`src/lib/i18n.ts` 的 `DICT`。结构是 `key: { ru: '...', ar: '...', es: '...', pt: '...' }`（英文是页面默认文本，不用写）。
+- 页面上要翻译的文字加了 `data-i18n="<key>"` 标记；占位符提示用 `data-i18n-attr="placeholder:<key>"`。
+- 新增可翻译文字：先在页面元素上加 `data-i18n` 标记，再到 `DICT` 里补上这个 key 的四语译文即可。缺译文的 key 会自动保留英文原样，不会出错。
+- 带动态值（如型号名、数量）的文案用 `{n}` 占位，元素加 `data-i18n-n="值"`；脚本里的动态提示用 `window.ti18n(key, 英文原文)`。
+- 运行时逻辑在 `src/scripts/i18n.ts`，由 BaseLayout 统一引入。
+
+> 阿拉伯语译文里若出现技术词（如 CPU、BIOS、型号名）保留英文属正常。
 
 ---
 

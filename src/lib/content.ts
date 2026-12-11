@@ -75,8 +75,9 @@ export async function getProducts(): Promise<ProductView[]> {
           cpus: asArray<CpuDoc>(d.cpus)
             .filter(c => c && typeof c === 'object' && Boolean(c.model))
             .map(c => ({
-              _id: c._id, model: c.model, brand: c.brand, generation: c.generation,
-              socket: c.socket, cores: c.cores, frequency: c.frequency, tdp: c.tdp, order: c.order,
+              _id: c._id, model: c.model, architecture: c.architecture, graphics: c.graphics,
+              cores: c.cores, frequency: c.frequency, tdp: c.tdp, order: c.order,
+              brand: c.brand, generation: c.generation, socket: c.socket,
             })),
           tags: asArray<string>(d.tags).map(t => String(t)),
           featured: d.featured, order: d.order,

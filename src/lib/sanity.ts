@@ -77,13 +77,16 @@ export function resolveFileUrl(file: FileField): string | undefined {
 export interface CpuDoc {
   _id?: string;
   model?: string;
-  brand?: string;
-  generation?: string;
-  socket?: string;
+  architecture?: string;
+  graphics?: string;
   cores?: string;
   frequency?: string;
   tdp?: string;
   order?: number;
+  // 仅用于后台筛选，前台表格不展示
+  brand?: string;
+  generation?: string;
+  socket?: string;
 }
 
 export interface ProductDoc {
@@ -113,7 +116,7 @@ const PRODUCTS_QUERY = `*[_type == "product"] | order(order asc) {
   name, model, category, series, summary,
   features, specs, tags, featured, order, overview,
   image, coverImage, images, datasheet,
-  "cpus": cpus[]-> { _id, model, brand, generation, socket, cores, frequency, tdp, order }
+  "cpus": cpus[]-> { _id, model, architecture, graphics, cores, frequency, tdp, order, brand, generation, socket }
 }`;
 
 export async function getProductsFromSanity(): Promise<ProductDoc[] | null> {
