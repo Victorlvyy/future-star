@@ -59,6 +59,7 @@
 
 - **详情图一次上传多张**：Detail images 字段顶部有一个蓝色按钮「一次上传多张图片」，点它在系统文件选择框里按住 Ctrl / Shift 一次选中多张（最多 6 张），会自动逐张上传并加入列表，不用再一张张点。已经满 6 张时按钮会禁用并提示。
 - **Alt text 直接填**：详情图区域已改成自定义控件，每张图下方直接显示缩略图和 Alt text 输入框，**不用点开图片**就能填。每张图还带「↑上移 / ↓下移 / 删除」按钮，顺序就是轮播顺序。
+- **Alt text 真正对 SEO 生效**：封面图和每张详情图填的 Alt text 已直接写入网页图片的 `alt` 属性（搜索引擎和无障碍读屏会读取）。目前大多数产品填的是型号名（如 `IBOX-601-GT-PRO detail image`）——技术链路已通，若想对 SEO 更有价值，建议在 Studio 里把 Alt text 改成描述性文字，例如 `IBOX-601-GT-PRO embedded industrial PC front view`，改完 Publish 自动上线。
 - **封面图 Alt text**：封面图的 Alt text 输入框设为默认展开（`collapsible: true` + `collapsed: false`）；如果当前条目仍显示为折叠，点一下标题展开即可。
 - 封面图支持拖拽调整裁切焦点（hotspot），决定长方形框里裁哪一块。详情图是正方形完整显示（contain），不需要裁切焦点，所以自定义控件里没有 hotspot。
 - 详情图按顺序轮播；少于 6 张就只轮播现有的，留空则不显示无效图片。
@@ -78,6 +79,20 @@ PDF 和图片一样，**存在 Sanity 资产库**。目前 18 个产品里有 11
 - 留空该字段 → 该产品的"Download datasheet"按钮自动隐藏，下载中心也不会列出，不出现无效链接。
 - 上传后走 Sanity CDN，无需手动压缩或改文件名。
 - 迁移脚本 `node scripts/migrate-pdfs-to-sanity.mjs`（`--dry` 预览）可从原站重新抓取 10 个 PDF；已迁移的会跳过，幂等安全。
+
+---
+
+## 三·补二、规格表（Specifications）
+
+规格表存在 Sanity 的 **Specifications (规格表)** 字段里，网站上会独立成一个**整栏表格**（比原来右栏里的窄表更宽、更好读），位于产品图/简介之后、Overview 之前。
+
+**怎么填**：打开 https://brillcam-ipc.sanity.studio/ → 找到产品 → **Specifications** 字段：
+
+- **直接填**：每行有两个输入框（Label 项目名 / Value 参数），直接摊开显示，**不用点进每一项**。带「↑ / ↓ / ×」按钮可排序或删除某行；点「+ 添加一行」手动加行。
+- **从 Excel 批量粘贴**：在 Excel 里选中两列（A 列项目名、B 列参数）复制，点字段底部虚线框里的粘贴框按 **Ctrl+V**，会自动按行拆成多条规格。适合一次录入十几行。
+- 顺序即网站上的显示顺序。
+
+> 首次打开旧产品曾提示 "Missing keys" 需要点 "Add missing keys"——已用脚本一次性修复全部历史数据，现在不会再提示。若将来又遇到，跑 `node scripts/fix-spec-keys.mjs`（`--dry` 预览）即可。
 
 ---
 

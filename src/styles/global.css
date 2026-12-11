@@ -173,6 +173,13 @@ ul { margin: 0 0 1em; padding-left: 1.2em; }
 .spec-table { width: 100%; border-collapse: collapse; margin: 16px 0 26px; font-size: 14px; }
 .spec-table th, .spec-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--line); }
 .spec-table th { width: 34%; color: var(--ink-soft); font-weight: 600; background: var(--bg-soft); }
+/* 独立的整栏规格区：更宽、斑马纹、两列阅读更舒适 */
+.specs-section { background: var(--bg); }
+.spec-table-wide { margin: 0; font-size: 14.5px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.spec-table-wide th, .spec-table-wide td { padding: 14px 20px; border-bottom: 1px solid var(--line); }
+.spec-table-wide th { width: 32%; background: var(--bg-soft); }
+.spec-table-wide tr:last-child th, .spec-table-wide tr:last-child td { border-bottom: none; }
+.spec-table-wide tbody tr:nth-child(even) td { background: #fafbfd; }
 .prose h2 { font-size: 24px; margin-top: 30px; }
 .prose h3 { font-size: 19px; margin-top: 22px; }
 

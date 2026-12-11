@@ -20,7 +20,9 @@ export interface ProductView {
     featured: boolean;
     order: number;
     image?: string; // 首页/列表封面图（优先 coverImage，回退旧 image）
+    imageAlt?: string; // 封面图 Alt text（来自 Sanity，回退到型号名）
     gallery?: string[]; // 详情页轮播图
+    galleryAlts?: string[]; // 每张详情图的 Alt text，与 gallery 一一对应
     datasheet?: string;
     overview?: string;
   };
@@ -41,12 +43,25 @@ function asArray<T = any>(v: unknown): T[] {
   return v ? [v as T] : [];
 }
 
+/** 取图片自身的 Alt text（Sanity image 资产的 alt 子字段），为空时用型号名兜底 */
+function imageAltOf(image: ImageField, fallback: string): string {
+  if (image && typeof image === 'object' && typeof image.alt === 'string' && image.alt.trim()) {
+    return image.alt.trim();
+  }
+  return fallback;
+}
+
 export async function getProducts(): Promise<ProductView[]> {
   // 优先 Sanity
   if (isSanityEnabled) {
     const docs = await getProductsFromSanity();
     if (docs && docs.length) {
-      return docs.map((d: ProductDoc) => ({
+      return docs.map((d: ProductDoc) => {
+        // 详情图的 URL 与 Alt 一一对应，同时过滤掉解析失败的项
+        const galleryImages = asArray<ImageField>(d.images)
+          .map(img => ({ url: resolveImageUrl(img, 1200), alt: imageAltOf(img, `${d.model} detail image`) }))
+          .filter(g => Boolean(g.url)) as { url: string; alt: string }[];
+        return {
         id: d.id,
         source: 'sanity' as const,
         data: {
@@ -59,12 +74,13 @@ export async function getProducts(): Promise<ProductView[]> {
           tags: asArray<string>(d.tags).map(t => String(t)),
           featured: d.featured, order: d.order,
           image: resolveImageUrl(d.coverImage || d.image),
-          gallery: asArray<ImageField>(d.images)
-            .map(img => resolveImageUrl(img, 1200))
-            .filter((url): url is string => Boolean(url)),
+          imageAlt: imageAltOf(d.coverImage || d.image, `${d.model} cover`),
+          gallery: galleryImages.map(g => g.url),
+          galleryAlts: galleryImages.map(g => g.alt),
           datasheet: resolveFileUrl(d.datasheet), overview: d.overview,
         },
-      }));
+        };
+      });
     }
   }
 
@@ -76,7 +92,10 @@ export async function getProducts(): Promise<ProductView[]> {
     data: {
       ...e.data,
       image: e.data.coverImage || e.data.image,
+      imageAlt: `${e.data.model} cover`,
       gallery: e.data.images?.length ? e.data.images : e.data.image ? [e.data.image] : [],
+      galleryAlts: (e.data.images?.length ? e.data.images : e.data.image ? [e.data.image] : [])
+        .map((_, i) => `${e.data.model} detail image ${i + 1}`),
     },
     body: e.body,
   }));

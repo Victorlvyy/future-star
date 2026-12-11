@@ -4,30 +4,33 @@ import ProductArt from './ProductArt.astro';
 interface Props {
   images?: string[];
   category: 'embedded' | 'panel-pc' | 'display' | 'rackmount' | 'edge-ai';
-  alt?: string;
+  alt?: string; // 兜底 Alt text
+  alts?: string[]; // 每张图自己的 Alt text，与 images 一一对应
 }
-const { images = [], category, alt = 'Product image' } = Astro.props;
+const { images = [], category, alt = 'Product image', alts = [] } = Astro.props;
 const slides = images.filter(Boolean);
+const multi = slides.length > 1;
 ---
 
-<div class="gallery" data-gallery>
+<div class:list={['gallery', { 'has-nav': multi }]} data-gallery>
   {slides.length ? (
     <>
-      <div class="gallery-stage">
-        {slides.map((src, i) => (
-          <img
-            src={src}
-            alt={`${alt} ${i + 1} / ${slides.length}`}
-            loading={i === 0 ? 'eager' : 'lazy'}
-            decoding="async"
-            class:list={['gallery-photo', { active: i === 0 }]}
-          />
-        ))}
-      </div>
-      {slides.length > 1 && (
-        <>
-          <button type="button" class="gallery-nav prev" data-dir="-1" aria-label="Previous image">‹</button>
-          <button type="button" class="gallery-nav next" data-dir="1" aria-label="Next image">›</button>
+      {multi && (
+        <button type="button" class="gallery-nav prev" data-dir="-1" aria-label="Previous image">‹</button>
+      )}
+      <div class="gallery-main">
+        <div class="gallery-stage">
+          {slides.map((src, i) => (
+            <img
+              src={src}
+              alt={alts[i] || `${alt} ${i + 1} / ${slides.length}`}
+              loading={i === 0 ? 'eager' : 'lazy'}
+              decoding="async"
+              class:list={['gallery-photo', { active: i === 0 }]}
+            />
+          ))}
+        </div>
+        {multi && (
           <div class="gallery-dots" role="tablist" aria-label="Product images">
             {slides.map((_, i) => (
               <button
@@ -38,7 +41,10 @@ const slides = images.filter(Boolean);
               ></button>
             ))}
           </div>
-        </>
+        )}
+      </div>
+      {multi && (
+        <button type="button" class="gallery-nav next" data-dir="1" aria-label="Next image">›</button>
       )}
     </>
   ) : (
@@ -98,6 +104,13 @@ const slides = images.filter(Boolean);
     width: 100%;
     max-width: 520px;
     margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .gallery-main {
+    flex: 1 1 auto;
+    min-width: 0;
   }
   .gallery-stage {
     position: relative;
@@ -119,12 +132,12 @@ const slides = images.filter(Boolean);
     transition: opacity .45s ease;
   }
   .gallery-photo.active { opacity: 1; }
+  /* 手动切换按钮放在图片框外（灰色区内、图片范围外），不遮挡产品图 */
   .gallery-nav {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 36px;
-    height: 36px;
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    align-self: center;
     border-radius: 50%;
     border: 1px solid var(--line);
     background: rgba(255, 255, 255, .92);
@@ -135,18 +148,13 @@ const slides = images.filter(Boolean);
     z-index: 3;
     box-shadow: 0 4px 12px rgba(16, 40, 70, .14);
   }
-  .gallery-nav.prev { left: 10px; }
-  .gallery-nav.next { right: 10px; }
   .gallery-nav:hover { background: #fff; color: var(--accent); }
   .gallery-dots {
-    position: absolute;
-    bottom: 12px;
-    left: 0;
-    right: 0;
+    position: static;
     display: flex;
     justify-content: center;
     gap: 7px;
-    z-index: 3;
+    margin-top: 12px;
   }
   .gallery-dot {
     width: 8px;

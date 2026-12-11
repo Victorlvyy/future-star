@@ -1,5 +1,6 @@
 import { defineField, defineType } from 'sanity';
 import { MultiImageInput } from '../components/MultiImageInput';
+import { SpecsInput } from '../components/SpecsInput';
 
 // 产品文档类型：字段与 Astro 的 content.config.ts schema 一一对应
 export const product = defineType({
@@ -30,11 +31,13 @@ export const product = defineType({
       description: 'One feature per line',
     }),
     defineField({
-      name: 'specs', title: 'Specifications', type: 'array',
+      name: 'specs', title: 'Specifications (规格表)', type: 'array',
+      components: { input: SpecsInput },
       of: [{ type: 'object', name: 'spec', fields: [
         defineField({ name: 'label', title: 'Label', type: 'string' }),
         defineField({ name: 'value', title: 'Value', type: 'string' }),
       ]}],
+      description: '规格表：每行一个「项目 / 参数」。输入框直接摊开，可逐行填，也可从 Excel 复制两列批量粘贴；网站上独立成整栏表格。',
     }),
     defineField({ name: 'tags', title: 'Tags', type: 'array', of: [{ type: 'string' }], options: { layout: 'tags' } }),
     defineField({ name: 'featured', title: 'Featured on homepage', type: 'boolean', initialValue: false }),
