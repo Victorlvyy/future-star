@@ -1,8 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProductGallery from '../../components/ProductGallery.astro';
-import MarkdownBody from '../../components/MarkdownBody.astro';
 import { getProducts, getProduct } from '../../lib/content';
+import { parseOverview } from '../../lib/overview';
 
 export async function getStaticPaths() {
   // 静态路径由统一数据层决定：配了 Sanity 就用 Sanity 的 slug，否则用 Markdown 的
@@ -13,6 +13,10 @@ export async function getStaticPaths() {
 const { slug } = Astro.props;
 const product = await getProduct(slug);
 if (!product) throw new Error(`Product not found: ${slug}`);
+
+// Sanity 用 overview 字段；Markdown 回退用正文 body（两种来源都可能是 markdown 风格的 ## 段落）
+const overviewRaw = product.source === 'sanity' ? (product.data.overview || '') : (product.body || '');
+const ov = parseOverview(overviewRaw);
 
 const labelFor: Record<string, string> = {
   embedded: 'Embedded PC', 'panel-pc': 'Panel PC', display: 'Industrial Display',
@@ -66,13 +70,15 @@ const labelFor: Record<string, string> = {
         <p style="color:var(--ink-soft);font-size:14px;margin-bottom:26px">
           <span data-i18n="detail.specLead" data-i18n-n={product.data.model}>Detailed specifications for {product.data.model}.</span>
         </p>
-        <table class="spec-table spec-table-wide">
-          <tbody>
-            {product.data.specs.map((s: { label: string; value: string }) => (
-              <tr><th>{s.label}</th><td>{s.value}</td></tr>
-            ))}
-          </tbody>
-        </table>
+        <div class="spec-table-wrap">
+          <table class="spec-table spec-table-wide">
+            <tbody>
+              {product.data.specs.map((s: { label: string; value: string }) => (
+                <tr><th>{s.label}</th><td>{s.value}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
   )}
@@ -115,17 +121,56 @@ const labelFor: Record<string, string> = {
     </section>
   )}
 
-  <section class="section section-soft prose">
-    <div class="wrap detail-wrap">
-      <div class="prose-measure">
-        {product.source === 'sanity' ? (
-          <div set:html={(product.data.overview || '').replace(/\n\n/g, '</p><p>').replace(/\n/g, '<br/>')} />
-        ) : (
-          <MarkdownBody slug={slug} />
+  {(ov.overview.length > 0 || ov.overviewBullets.length > 0 || ov.applications.length > 0 || ov.applicationsText.length > 0 || ov.sections.length > 0) && (
+    <section class="section section-soft prose prose-full">
+      <div class="wrap detail-wrap">
+        {ov.overview.length > 0 && (
+          <div class="ov-block">
+            <h2 data-i18n="detail.overviewTitle">Overview</h2>
+            <div class="ov-copy">
+              {ov.overview.map((p: string) => <p>{p}</p>)}
+            </div>
+            {ov.overviewBullets.length > 0 && (
+              <ul class="feature-list ov-bullets">
+                {ov.overviewBullets.map((b: string) => <li>{b}</li>)}
+              </ul>
+            )}
+          </div>
         )}
+
+        {(ov.applications.length > 0 || ov.applicationsText.length > 0) && (
+          <div class="ov-block">
+            <h2 data-i18n="detail.applicationsTitle">Applications</h2>
+            {ov.applications.length > 0 ? (
+              <div class="app-grid">
+                {ov.applications.map((a: string, i: number) => (
+                  <div class="app-card">
+                    <span class="app-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    </span>
+                    <span class="app-text">{a}</span>
+                    <span class="app-num">{String(i + 1).padStart(2, '0')}</span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div class="ov-copy">{ov.applicationsText.map((p: string) => <p>{p}</p>)}</div>
+            )}
+          </div>
+        )}
+
+        {ov.sections.map((sec: any) => (
+          <div class="ov-block">
+            <h2>{sec.title}</h2>
+            <div class="ov-copy">{sec.paragraphs.map((p: string) => <p>{p}</p>)}</div>
+            {sec.bullets.length > 0 && (
+              <ul class="feature-list ov-bullets">{sec.bullets.map((b: string) => <li>{b}</li>)}</ul>
+            )}
+          </div>
+        ))}
       </div>
-    </div>
-  </section>
+    </section>
+  )}
 
   <section class="cta-band">
     <div class="wrap">

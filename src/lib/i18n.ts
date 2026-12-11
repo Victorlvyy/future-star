@@ -93,6 +93,8 @@ export const DICT: Record<string, Entry> = {
   'detail.ctaTitle': { ru: 'Нужна другая конфигурация?', ar: 'هل تحتاج إلى إعداد مختلف؟', es: '¿Necesita otra configuración?', pt: 'Precisa de outra configuração?' },
   'detail.ctaText': { ru: 'Мы предлагаем OEM/ODM-настройку на большинстве платформ. Расскажите, что вам нужно.', ar: 'نوفر تخصيص OEM/ODM على معظم المنصات. أخبرنا بما تحتاجه.', es: 'Ofrecemos personalización OEM/ODM en la mayoría de las plataformas. Díganos qué necesita.', pt: 'Oferecemos personalização OEM/ODM na maioria das plataformas. Diga o que precisa.' },
   'detail.ctaBtn': { ru: 'Связаться с командой →', ar: 'اتصل بفريقنا ←', es: 'Contactar al equipo →', pt: 'Falar com a equipe →' },
+  'detail.overviewTitle': { ru: 'Обзор', ar: 'نظرة عامة', es: 'Descripción general', pt: 'Visão geral' },
+  'detail.applicationsTitle': { ru: 'Применение', ar: 'التطبيقات', es: 'Aplicaciones', pt: 'Aplicações' },
 
   // ---- CPU 表头 ----
   'cpu.model': { ru: 'Модель', ar: 'الطراز', es: 'Modelo', pt: 'Modelo' },
