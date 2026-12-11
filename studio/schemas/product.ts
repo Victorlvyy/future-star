@@ -1,4 +1,5 @@
 import { defineField, defineType } from 'sanity';
+import { MultiImageInput } from '../components/MultiImageInput';
 
 // 产品文档类型：字段与 Astro 的 content.config.ts schema 一一对应
 export const product = defineType({
@@ -51,29 +52,30 @@ export const product = defineType({
       name: 'coverImage',
       title: 'Cover image (首页/列表封面)',
       type: 'image',
-      options: { hotspot: true },
+      options: { hotspot: true, collapsible: false },
       fields: [
         defineField({ name: 'alt', title: 'Alt text', type: 'string' }),
       ],
-      description: '用于首页和产品列表的长方形灰框。建议横版图片（约 1200×600），可拖动焦点决定裁剪位置。',
+      description: '用于首页和产品列表的长方形灰框。建议横版图片（约 1200×600），可拖动焦点决定裁剪位置。Alt text 直接在下方填写。',
     }),
     defineField({
       name: 'images',
       title: 'Detail images (详情图，最多 6 张)',
       type: 'array',
       validation: r => r.max(6),
+      components: { input: MultiImageInput },
       of: [
         defineField({
           name: 'detailImage',
           title: 'Image',
           type: 'image',
-          options: { hotspot: true },
+          options: { hotspot: true, collapsible: false },
           fields: [
             defineField({ name: 'alt', title: 'Alt text', type: 'string' }),
           ],
         }),
       ],
-      description: '产品详情页正方形灰框里轮播的图片。建议正方形（约 800×800）。1 张则静态显示，2-6 张自动+手动轮播。',
+      description: '产品详情页正方形灰框里轮播的图片。用上方蓝色按钮一次选中多张上传，最多 6 张；每张图的 Alt text 直接显示在图片下方。建议正方形（约 800×800）。1 张静态显示，2-6 张自动+手动轮播。',
     }),
     defineField({
       name: 'datasheet',
