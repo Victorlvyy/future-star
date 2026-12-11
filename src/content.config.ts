@@ -18,6 +18,15 @@ const products = defineCollection({
         value: z.string(),
       })
     ),
+    cpus: z.array(z.object({
+      model: z.string(),
+      brand: z.string().optional(),
+      generation: z.string().optional(),
+      socket: z.string().optional(),
+      cores: z.string().optional(),
+      frequency: z.string().optional(),
+      tdp: z.string().optional(),
+    })).default([]),
     tags: z.array(z.string()).default([]),
     featured: z.boolean().default(false),
     order: z.number().default(99),

@@ -73,6 +73,19 @@ export function resolveFileUrl(file: FileField): string | undefined {
   return `https://cdn.sanity.io/files/${projectId}/${dataset}/${m[1]}.${m[2]}`;
 }
 
+/** CPU 型号库文档（product.cpus 解引用后的形状） */
+export interface CpuDoc {
+  _id?: string;
+  model?: string;
+  brand?: string;
+  generation?: string;
+  socket?: string;
+  cores?: string;
+  frequency?: string;
+  tdp?: string;
+  order?: number;
+}
+
 export interface ProductDoc {
   id: string;
   name: string;
@@ -82,6 +95,7 @@ export interface ProductDoc {
   summary: string;
   features: string[];
   specs: { label: string; value: string }[];
+  cpus?: CpuDoc[];
   tags: string[];
   featured: boolean;
   order: number;
@@ -92,12 +106,14 @@ export interface ProductDoc {
   datasheet?: FileField;
 }
 
-// GROQ 取新旧图片字段；URL 解析统一交给 resolveImageUrl
+// GROQ 取新旧图片字段；URL 解析统一交给 resolveImageUrl。
+// cpus 是指向 cpu 文档的 reference 数组，用 -> 解引用取回型号参数。
 const PRODUCTS_QUERY = `*[_type == "product"] | order(order asc) {
   "id": coalesce(slug.current, string::split(_id, "-")[1]),
   name, model, category, series, summary,
   features, specs, tags, featured, order, overview,
-  image, coverImage, images, datasheet
+  image, coverImage, images, datasheet,
+  "cpus": cpus[]-> { _id, model, brand, generation, socket, cores, frequency, tdp, order }
 }`;
 
 export async function getProductsFromSanity(): Promise<ProductDoc[] | null> {

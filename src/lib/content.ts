@@ -1,5 +1,5 @@
 import { getCollection } from 'astro:content';
-import { getProductsFromSanity, isSanityEnabled, resolveImageUrl, resolveFileUrl, type ImageField, type ProductDoc } from './sanity';
+import { getProductsFromSanity, isSanityEnabled, resolveImageUrl, resolveFileUrl, type ImageField, type ProductDoc, type CpuDoc } from './sanity';
 
 /**
  * 统一内容层：页面只调用这里，不关心内容来自 Markdown 还是 Sanity。
@@ -16,6 +16,7 @@ export interface ProductView {
     summary: string;
     features: string[];
     specs: { label: string; value: string }[];
+    cpus: CpuDoc[];
     tags: string[];
     featured: boolean;
     order: number;
@@ -71,6 +72,12 @@ export async function getProducts(): Promise<ProductView[]> {
           specs: asArray<{ label: string; value: string }>(d.specs)
             .filter(s => s && typeof s === 'object')
             .map(s => ({ label: String(s.label ?? ''), value: String(s.value ?? '') })),
+          cpus: asArray<CpuDoc>(d.cpus)
+            .filter(c => c && typeof c === 'object' && Boolean(c.model))
+            .map(c => ({
+              _id: c._id, model: c.model, brand: c.brand, generation: c.generation,
+              socket: c.socket, cores: c.cores, frequency: c.frequency, tdp: c.tdp, order: c.order,
+            })),
           tags: asArray<string>(d.tags).map(t => String(t)),
           featured: d.featured, order: d.order,
           image: resolveImageUrl(d.coverImage || d.image),
@@ -91,6 +98,7 @@ export async function getProducts(): Promise<ProductView[]> {
     source: 'markdown' as const,
     data: {
       ...e.data,
+      cpus: [],
       image: e.data.coverImage || e.data.image,
       imageAlt: `${e.data.model} cover`,
       gallery: e.data.images?.length ? e.data.images : e.data.image ? [e.data.image] : [],

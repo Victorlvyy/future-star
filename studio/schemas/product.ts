@@ -1,6 +1,7 @@
 import { defineField, defineType } from 'sanity';
 import { MultiImageInput } from '../components/MultiImageInput';
 import { SpecsInput } from '../components/SpecsInput';
+import { CpuPickerInput } from '../components/CpuPickerInput';
 
 // 产品文档类型：字段与 Astro 的 content.config.ts schema 一一对应
 export const product = defineType({
@@ -38,6 +39,12 @@ export const product = defineType({
         defineField({ name: 'value', title: 'Value', type: 'string' }),
       ]}],
       description: '规格表：每行一个「项目 / 参数」。输入框直接摊开，可逐行填，也可从 Excel 复制两列批量粘贴；网站上独立成整栏表格。',
+    }),
+    defineField({
+      name: 'cpus', title: 'Supported CPUs (支持的 CPU 型号)', type: 'array',
+      of: [{ type: 'reference', to: [{ type: 'cpu' }] }],
+      components: { input: CpuPickerInput },
+      description: '从 CPU 型号库按品牌/世代/插槽筛选并勾选。选中的型号会在产品详情页渲染成整栏表格，顺序即表格顺序。型号请先在「CPU 型号库」里建立。',
     }),
     defineField({ name: 'tags', title: 'Tags', type: 'array', of: [{ type: 'string' }], options: { layout: 'tags' } }),
     defineField({ name: 'featured', title: 'Featured on homepage', type: 'boolean', initialValue: false }),

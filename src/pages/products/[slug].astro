@@ -77,6 +77,46 @@ const labelFor: Record<string, string> = {
     </section>
   )}
 
+  {product.data.cpus.length > 0 && (
+    <section class="section cpu-section">
+      <div class="wrap detail-wrap">
+        <span class="eyebrow">Processor options</span>
+        <h2 style="font-size:26px;margin-bottom:8px">Supported CPUs</h2>
+        <p style="color:var(--ink-soft);font-size:14px;margin-bottom:26px">
+          Available CPU configurations for {product.data.model}. Contact us for availability and customization.
+        </p>
+        <div class="cpu-table-wrap">
+          <table class="cpu-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Brand</th>
+                <th>Generation</th>
+                <th>Socket</th>
+                <th>Cores / Threads</th>
+                <th>Frequency</th>
+                <th>TDP</th>
+              </tr>
+            </thead>
+            <tbody>
+              {product.data.cpus.map((c: any) => (
+                <tr>
+                  <td class="cpu-model">{c.model}</td>
+                  <td>{c.brand || '—'}</td>
+                  <td>{c.generation || '—'}</td>
+                  <td>{c.socket || '—'}</td>
+                  <td>{c.cores || '—'}</td>
+                  <td>{c.frequency || '—'}</td>
+                  <td>{c.tdp || '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  )}
+
   <section class="section section-soft prose">
     <div class="wrap detail-wrap">
       <div class="prose-measure">
